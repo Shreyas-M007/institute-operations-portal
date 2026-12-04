@@ -1,0 +1,19 @@
+# Environment secrets & local overrides
+.env
+.env.*
+**/application-local.properties
+
+# Java / Maven
+institute-portal-api/target/
+*.log
+
+# Node / Angular
+institute-portal-ui/node_modules/
+institute-portal-ui/dist/
+institute-portal-ui/.angular/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
