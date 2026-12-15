@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Institute Operations Portal API",
+    "_postman_id": "9f6c31c4-7388-4a1d-9c5d-9b34d28d1001",
+    "description": "End-to-end REST API collection for Institute Operations Portal (Dashboard, Courses, Trainers, Students, Batches, Enrolments, and Business Rule Rejections).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/dashboard/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "List All Courses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/courses"
+          }
+        },
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"SPR-401\",\n  \"title\": \"Spring Boot Microservices\",\n  \"category\": \"Backend Engineering\",\n  \"durationHours\": 80,\n  \"fee\": 22000.00,\n  \"description\": \"REST APIs, JPA, transactions, and testing\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/courses"
+          }
+        },
+        {
+          "name": "Update Course",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"SPR-401\",\n  \"title\": \"Spring Boot & MySQL Mastery\",\n  \"category\": \"Backend Engineering\",\n  \"durationHours\": 90,\n  \"fee\": 23500.00,\n  \"description\": \"Updated duration and curriculum\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
+          "name": "Delete Referenced Course (Expect 409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trainers",
+      "item": [
+        {
+          "name": "List All Trainers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/trainers"
+          }
+        },
+        {
+          "name": "Create Trainer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainerCode\": \"TRN-010\",\n  \"fullName\": \"Priya Venkat\",\n  \"email\": \"priya.venkat@institute.example\",\n  \"phone\": \"+919845099111\",\n  \"expertise\": \"Angular & TypeScript\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/trainers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List All Students",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"STU-2026-099\",\n  \"fullName\": \"Nikhil Gowda\",\n  \"email\": \"nikhil.gowda@student.example\",\n  \"phone\": \"9880199999\",\n  \"qualification\": \"B.E. CSE\",\n  \"registrationDate\": \"2026-12-15\",\n  \"status\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Create Invalid Student (Expect 400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"\",\n  \"fullName\": \"A\",\n  \"email\": \"bad-email\",\n  \"phone\": \"123\",\n  \"qualification\": \"\",\n  \"registrationDate\": null,\n  \"status\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batches",
+      "item": [
+        {
+          "name": "List All Batches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/batches"
+          }
+        },
+        {
+          "name": "Get Batch Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/batches/1"
+          }
+        },
+        {
+          "name": "Create Batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"BATCH-2026-NEW-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-15\",\n  \"endDate\": \"2027-03-30\",\n  \"mode\": \"Hybrid\",\n  \"capacity\": 15,\n  \"status\": \"Scheduled\"\n}"
+            },
+            "url": "{{baseUrl}}/api/batches"
+          }
+        },
+        {
+          "name": "Update Batch Dates & Trainer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"BATCH-2026-JFS-01\",\n  \"courseId\": 1,\n  \"trainerId\": 2,\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2027-02-15\",\n  \"mode\": \"Classroom\",\n  \"capacity\": 25,\n  \"status\": \"Running\"\n}"
+            },
+            "url": "{{baseUrl}}/api/batches/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrolments",
+      "item": [
+        {
+          "name": "Get Batch Roster (batchId=1)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enrolments?batchId=1"
+          }
+        },
+        {
+          "name": "Enrol Student in Batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 4,\n  \"batchId\": 1,\n  \"enrolmentDate\": \"2026-12-15\",\n  \"status\": \"Enrolled\",\n  \"attendancePercentage\": 0.00,\n  \"remarks\": \"Confirmed admission\"\n}"
+            },
+            "url": "{{baseUrl}}/api/enrolments"
+          }
+        },
+        {
+          "name": "Enrol Into Full Batch (Batch 2 is 3/3 — Expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"batchId\": 2,\n  \"status\": \"Enrolled\"\n}"
+            },
+            "url": "{{baseUrl}}/api/enrolments"
+          }
+        },
+        {
+          "name": "Duplicate Active Enrolment (Student 1 in Batch 1 — Expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"batchId\": 1,\n  \"status\": \"Enrolled\"\n}"
+            },
+            "url": "{{baseUrl}}/api/enrolments"
+          }
+        },
+        {
+          "name": "Update Attendance & Withdraw Enrolment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Withdrawn\",\n  \"attendancePercentage\": 92.50,\n  \"remarks\": \"Withdrawn cleanly via API\"\n}"
+            },
+            "url": "{{baseUrl}}/api/enrolments/1"
+          }
+        },
+        {
+          "name": "Delete Enrolment Record",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/enrolments/10"
+          }
+        }
+      ]
+    }
+  ]
+}
