@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -15,8 +15,8 @@ import { FormsModule } from '@angular/forms';
             type="search"
             class="form-control form-control-sm"
             [placeholder]="searchPlaceholder()"
-            [ngModel]="search()"
-            (ngModelChange)="searchChange.emit($event)"
+            [ngModel]="draftSearch()"
+            (ngModelChange)="onInputChange($event)"
           />
         </div>
         <div class="toolbar-slot">
@@ -69,9 +69,13 @@ import { FormsModule } from '@angular/forms';
 })
 export class DataTable {
   private static nextId = 0;
+  private readonly destroyRef = inject(DestroyRef);
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
   readonly inputId = `table-search-${++DataTable.nextId}`;
 
   readonly search = input('');
+  readonly debounceMs = input(250);
   readonly searchPlaceholder = input('Search records...');
   readonly empty = input(false);
   readonly loading = input(false);
@@ -79,4 +83,29 @@ export class DataTable {
   readonly emptyMessage = input('Try clearing filters or adding a new record.');
 
   readonly searchChange = output<string>();
+  readonly draftSearch = signal('');
+
+  constructor() {
+    effect(() => {
+      this.draftSearch.set(this.search());
+    });
+    this.destroyRef.onDestroy(() => {
+      if (this.timer) clearTimeout(this.timer);
+    });
+  }
+
+  onInputChange(value: string): void {
+    this.draftSearch.set(value);
+    if (this.timer) clearTimeout(this.timer);
+
+    const delay = value === '' ? 0 : this.debounceMs();
+    if (delay <= 0) {
+      this.searchChange.emit(value);
+      return;
+    }
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.searchChange.emit(value);
+    }, delay);
+  }
 }

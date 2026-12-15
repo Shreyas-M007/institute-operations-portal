@@ -2,7 +2,7 @@
   "info": {
     "name": "Institute Operations Portal API",
     "_postman_id": "9f6c31c4-7388-4a1d-9c5d-9b34d28d1001",
-    "description": "End-to-end REST API collection for Institute Operations Portal (Dashboard, Courses, Trainers, Students, Batches, Enrolments, and Business Rule Rejections).",
+    "description": "Complete REST API collection for Institute Operations Portal (Dashboard, Courses, Trainers, Students, Batches, Enrolments, and Business Rule Rejections).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -35,6 +35,13 @@
           }
         },
         {
+          "name": "Get Course by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
           "name": "Create Course",
           "request": {
             "method": "POST",
@@ -53,7 +60,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"courseCode\": \"SPR-401\",\n  \"title\": \"Spring Boot & MySQL Mastery\",\n  \"category\": \"Backend Engineering\",\n  \"durationHours\": 90,\n  \"fee\": 23500.00,\n  \"description\": \"Updated duration and curriculum\",\n  \"active\": true\n}"
+              "raw": "{\n  \"courseCode\": \"JFS-101\",\n  \"title\": \"Java Full Stack Engineering\",\n  \"category\": \"Software Engineering\",\n  \"durationHours\": 160,\n  \"fee\": 28500.00,\n  \"description\": \"Core Java, Spring Boot REST APIs, MySQL relational persistence, and Angular SPAs.\",\n  \"active\": true\n}"
             },
             "url": "{{baseUrl}}/api/courses/1"
           }
@@ -63,6 +70,13 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/courses/1"
+          }
+        },
+        {
+          "name": "Delete Unreferenced Course (Replace ID with Created Course)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/courses/6"
           }
         }
       ]
@@ -78,6 +92,13 @@
           }
         },
         {
+          "name": "Get Trainer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/trainers/1"
+          }
+        },
+        {
           "name": "Create Trainer",
           "request": {
             "method": "POST",
@@ -87,6 +108,32 @@
               "raw": "{\n  \"trainerCode\": \"TRN-010\",\n  \"fullName\": \"Priya Venkat\",\n  \"email\": \"priya.venkat@institute.example\",\n  \"phone\": \"+919845099111\",\n  \"expertise\": \"Angular & TypeScript\",\n  \"active\": true\n}"
             },
             "url": "{{baseUrl}}/api/trainers"
+          }
+        },
+        {
+          "name": "Update Trainer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainerCode\": \"TRN-001\",\n  \"fullName\": \"Dr. Arvind Kulkarni\",\n  \"email\": \"arvind.kulkarni@institute.example\",\n  \"phone\": \"+919845011223\",\n  \"expertise\": \"Java 21, Spring Boot, Distributed Systems\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/trainers/1"
+          }
+        },
+        {
+          "name": "Delete Referenced Trainer (Expect 409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/trainers/1"
+          }
+        },
+        {
+          "name": "Delete Unreferenced Trainer (TRN-004)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/trainers/4"
           }
         }
       ]
@@ -99,6 +146,13 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/1"
           }
         },
         {
@@ -123,6 +177,32 @@
               "raw": "{\n  \"studentCode\": \"\",\n  \"fullName\": \"A\",\n  \"email\": \"bad-email\",\n  \"phone\": \"123\",\n  \"qualification\": \"\",\n  \"registrationDate\": null,\n  \"status\": \"Active\"\n}"
             },
             "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"STU-2026-001\",\n  \"fullName\": \"Aarav Mehta\",\n  \"email\": \"aarav.mehta@student.example\",\n  \"phone\": \"9880100001\",\n  \"qualification\": \"B.E. Computer Science & Engineering\",\n  \"registrationDate\": \"2026-10-05\",\n  \"status\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Delete Referenced Student (Expect 409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Delete Unreferenced Student (STU-2026-008)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/students/8"
           }
         }
       ]
@@ -157,6 +237,18 @@
           }
         },
         {
+          "name": "Create Batch with Invalid Date Range (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"BATCH-BAD-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-04-10\",\n  \"endDate\": \"2027-03-01\",\n  \"mode\": \"Classroom\",\n  \"capacity\": 15,\n  \"status\": \"Scheduled\"\n}"
+            },
+            "url": "{{baseUrl}}/api/batches"
+          }
+        },
+        {
           "name": "Update Batch Dates & Trainer",
           "request": {
             "method": "PUT",
@@ -167,6 +259,20 @@
             },
             "url": "{{baseUrl}}/api/batches/1"
           }
+        },
+        {
+          "name": "Delete Referenced Batch (Expect 409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/batches/1"
+          }
+        },
+        {
+          "name": "Delete Unreferenced Batch (BATCH-2026-JFS-05)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/batches/5"
+          }
         }
       ]
     },
@@ -174,10 +280,24 @@
       "name": "Enrolments",
       "item": [
         {
+          "name": "List All Enrolments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enrolments"
+          }
+        },
+        {
           "name": "Get Batch Roster (batchId=1)",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/enrolments?batchId=1"
+          }
+        },
+        {
+          "name": "Get Enrolment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enrolments/1"
           }
         },
         {
