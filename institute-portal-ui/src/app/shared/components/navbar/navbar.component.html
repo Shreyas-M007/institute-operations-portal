@@ -1,0 +1,69 @@
+<header class="mobile-topbar d-lg-none">
+  <div class="d-flex align-items-center gap-2">
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="mobileOpen"
+      aria-controls="portal-sidebar"
+      aria-label="Toggle navigation menu"
+      (click)="mobileOpen = !mobileOpen"
+    >
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <a routerLink="/dashboard" class="mobile-brand">
+      <span class="brand-mark-sm">IOP</span>
+      <span>Institute Portal</span>
+    </a>
+  </div>
+  <a routerLink="/enrolments/new" class="btn btn-sm btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Enrol
+  </a>
+</header>
+
+<div *ngIf="mobileOpen" class="sidebar-backdrop d-lg-none" (click)="mobileOpen = false"></div>
+
+<aside id="portal-sidebar" class="sidebar" [class.open]="mobileOpen" aria-label="Primary navigation">
+  <a routerLink="/dashboard" class="sidebar-brand" (click)="mobileOpen = false">
+    <div class="brand-badge">
+      <span>IOP</span>
+      <span class="brand-dot" aria-hidden="true"></span>
+    </div>
+    <div>
+      <div class="brand-title">Institute Portal</div>
+      <div class="brand-sub">Academic Operations</div>
+    </div>
+  </a>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group" *ngFor="let group of navGroups">
+      <div class="nav-section-label">{{ group.heading }}</div>
+      <a
+        *ngFor="let item of group.items"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        class="nav-link-item"
+        (click)="mobileOpen = false"
+      >
+        <i [class]="'bi ' + item.icon + ' nav-icon'" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a
+      routerLink="/enrolments/new"
+      class="btn btn-brand w-100"
+      (click)="mobileOpen = false"
+    >
+      <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
+    </a>
+    <a
+      routerLink="/batches/new"
+      class="btn btn-soft btn-sm w-100 mt-2"
+      (click)="mobileOpen = false"
+    >
+      <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
+    </a>
+  </div>
+</aside>

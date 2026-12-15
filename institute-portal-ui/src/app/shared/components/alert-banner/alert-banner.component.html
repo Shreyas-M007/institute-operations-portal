@@ -1,0 +1,20 @@
+<div *ngIf="message" class="alert-box" [ngClass]="'alert-' + type" role="alert" aria-live="polite">
+  <div class="alert-lead">
+    <i [class]="'bi ' + iconClass()" aria-hidden="true"></i>
+    <div>
+      <div class="alert-title">{{ message }}</div>
+      <ul *ngIf="fieldErrorEntries.length > 0" class="alert-fields">
+        <li *ngFor="let item of fieldErrorEntries">
+          <strong>{{ item.field }}:</strong> {{ item.error }}
+        </li>
+      </ul>
+    </div>
+  </div>
+  <button
+    *ngIf="dismissible"
+    type="button"
+    class="btn-close btn-sm mt-1"
+    aria-label="Dismiss notification"
+    (click)="dismissed.emit()"
+  ></button>
+</div>

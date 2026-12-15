@@ -1,0 +1,27 @@
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-status-badge',
+  standalone: false,
+  templateUrl: './status-badge.component.html',
+  styleUrls: ['./status-badge.component.css'],
+})
+export class StatusBadgeComponent {
+  @Input() status: string | boolean = '';
+
+  displayLabel(): string {
+    if (typeof this.status === 'boolean') {
+      return this.status ? 'Active' : 'Inactive';
+    }
+    return this.status;
+  }
+
+  badgeClass(): string {
+    const key = this.displayLabel().toLowerCase();
+    if (key === 'enrolled' || key === 'active' || key === 'running') return 'pill-green';
+    if (key === 'waitlisted' || key === 'scheduled') return 'pill-amber';
+    if (key === 'completed' || key === 'online' || key === 'hybrid') return 'pill-blue';
+    if (key === 'withdrawn') return 'pill-red';
+    return 'pill-slate';
+  }
+}
