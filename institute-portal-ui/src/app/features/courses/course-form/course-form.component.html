@@ -1,0 +1,135 @@
+<div class="page-breadcrumb">
+  <a routerLink="/courses">Courses</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ isEditMode ? 'Edit Course' : 'New Course' }}</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ isEditMode ? 'Edit Course' : 'Add New Course' }}</h1>
+    <p class="page-subtitle">Define course code, instructional hours, fee, and availability.</p>
+  </div>
+  <a routerLink="/courses" class="btn btn-soft">All Courses</a>
+</div>
+
+<app-alert-banner
+  type="error"
+  [message]="errorMessage"
+  [fieldErrors]="serverFieldErrors"
+  (dismissed)="errorMessage = null"
+></app-alert-banner>
+
+<div class="surface-card" *ngIf="loading">
+  <app-loading-spinner label="Loading course..."></app-loading-spinner>
+</div>
+
+<div *ngIf="!loading" class="form-layout">
+  <div class="surface-card">
+    <div class="surface-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="courseCode" class="field-label">Course Code <span class="required-mark">*</span></label>
+            <input
+              id="courseCode"
+              type="text"
+              class="form-control"
+              formControlName="courseCode"
+              placeholder="e.g. JFS-101"
+              [class.is-invalid]="invalid('courseCode')"
+            />
+            <span class="field-error" *ngIf="err('courseCode', 'Course code') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-8">
+            <label for="title" class="field-label">Course Title <span class="required-mark">*</span></label>
+            <input
+              id="title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              placeholder="e.g. Java Full Stack Engineering"
+              [class.is-invalid]="invalid('title')"
+            />
+            <span class="field-error" *ngIf="err('title', 'Title') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="category" class="field-label">Category <span class="required-mark">*</span></label>
+            <input
+              id="category"
+              type="text"
+              class="form-control"
+              formControlName="category"
+              placeholder="e.g. Software Engineering"
+              [class.is-invalid]="invalid('category')"
+            />
+            <span class="field-error" *ngIf="err('category', 'Category') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="durationHours" class="field-label">Duration (Hours) <span class="required-mark">*</span></label>
+            <input
+              id="durationHours"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="durationHours"
+              [class.is-invalid]="invalid('durationHours')"
+            />
+            <span class="field-error" *ngIf="err('durationHours', 'Duration hours') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="fee" class="field-label">Course Fee <span class="required-mark">*</span></label>
+            <input
+              id="fee"
+              type="number"
+              min="0"
+              step="0.01"
+              class="form-control"
+              formControlName="fee"
+              [class.is-invalid]="invalid('fee')"
+            />
+            <span class="field-error" *ngIf="err('fee', 'Fee') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-12">
+            <label for="description" class="field-label">Description</label>
+            <textarea
+              id="description"
+              rows="3"
+              class="form-control"
+              formControlName="description"
+              placeholder="Key modules and syllabus summary..."
+            ></textarea>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input id="active" type="checkbox" class="form-check-input" formControlName="active" />
+              <label for="active" class="form-check-label fw-medium">Course is active for new batch scheduling</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a routerLink="/courses" class="btn btn-soft">Cancel</a>
+          <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            {{ isEditMode ? 'Update Course' : 'Save Course' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <aside class="guide-panel">
+    <h2 class="h6 fw-bold mb-2">Catalogue Standards</h2>
+    <ul class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+      <li><strong>Course Code</strong> must be 3–20 characters and unique across the institute.</li>
+      <li><strong>Duration</strong> must be at least 1 hour; <strong>Fee</strong> cannot be negative.</li>
+      <li>Inactive courses remain visible in historical batches but are hidden from new batch scheduling.</li>
+    </ul>
+  </aside>
+</div>

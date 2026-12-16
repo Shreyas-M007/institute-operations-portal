@@ -1,0 +1,107 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Trainer Directory</h1>
+    <p class="page-subtitle">Manage faculty profiles, technical expertise, and batch allocations.</p>
+  </div>
+  <a routerLink="/trainers/new" class="btn btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> New Trainer
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
+<app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
+
+<app-data-table
+  [search]="search"
+  searchPlaceholder="Search by name, code, email, or expertise..."
+  [empty]="trainers.length === 0"
+  [loading]="loading"
+  emptyTitle="No trainers found"
+  emptyMessage="Register a trainer or adjust your search filter."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter trainers by status">
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'all'" (click)="onFilterChange('all')">All</button>
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'true'" (click)="onFilterChange('true')">Active</button>
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'false'" (click)="onFilterChange('false')">Inactive</button>
+  </div>
+
+  <a empty-action routerLink="/trainers/new" class="btn btn-sm btn-brand">Add Trainer</a>
+
+  <app-loading-spinner *ngIf="loading" label="Loading trainers..."></app-loading-spinner>
+
+  <table *ngIf="!loading" class="table portal-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name &amp; Contact</th>
+        <th>Expertise</th>
+        <th class="text-center">Batches</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let trainer of trainers">
+        <td><span class="mono-code">{{ trainer.trainerCode }}</span></td>
+        <td>
+          <a [routerLink]="['/trainers', trainer.trainerId]" class="row-title-link d-block">
+            {{ trainer.fullName }}
+          </a>
+          <small class="text-muted">{{ trainer.email }} · {{ trainer.phone }}</small>
+        </td>
+        <td>{{ trainer.expertise }}</td>
+        <td class="text-center tabular-nums">{{ trainer.batchCount }}</td>
+        <td><app-status-badge [status]="trainer.active"></app-status-badge></td>
+        <td class="text-end text-nowrap">
+          <div class="row-action-group">
+            <a
+              [routerLink]="['/trainers', trainer.trainerId]"
+              class="icon-action-btn"
+              title="View profile"
+              aria-label="View trainer profile"
+            >
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </a>
+            <a
+              [routerLink]="['/trainers', trainer.trainerId, 'edit']"
+              class="icon-action-btn"
+              title="Edit trainer"
+              aria-label="Edit trainer"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn warn"
+              [title]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+              [attr.aria-label]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+              (click)="toggleActive(trainer)"
+            >
+              <i [class]="trainer.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete trainer"
+              aria-label="Delete trainer"
+              (click)="promptDelete(trainer)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget"
+  title="Delete Trainer"
+  [message]="'Delete trainer ' + (deleteTarget ? deleteTarget.fullName : '') + '? Trainers assigned to existing batches cannot be deleted and must be deactivated instead.'"
+  confirmLabel="Delete Trainer"
+  [busy]="deleting"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget = null"
+></app-confirm-dialog>

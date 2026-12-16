@@ -1,0 +1,99 @@
+import { Component, OnInit } from '@angular/core';
+import { parseApiError } from '../../../core/models/api-error.model';
+import { Course } from '../../../core/models/course.model';
+import { CourseService } from '../../../core/services/course.service';
+
+@Component({
+  selector: 'app-course-list',
+  standalone: false,
+  templateUrl: './course-list.component.html',
+  styleUrls: ['./course-list.component.css'],
+})
+export class CourseListComponent implements OnInit {
+  courses: Course[] = [];
+  loading = true;
+  search = '';
+  activeFilter: 'all' | 'true' | 'false' = 'all';
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+  deleteTarget: Course | null = null;
+  deleting = false;
+
+  constructor(private courseService: CourseService) {}
+
+  ngOnInit(): void {
+    this.loadCourses();
+  }
+
+  onSearchChange(val: string): void {
+    this.search = val;
+    this.loadCourses();
+  }
+
+  onFilterChange(val: 'all' | 'true' | 'false'): void {
+    this.activeFilter = val;
+    this.loadCourses();
+  }
+
+  loadCourses(): void {
+    this.loading = true;
+    const activeParam = this.activeFilter === 'all' ? null : this.activeFilter === 'true';
+    this.courseService.getAll(this.search, activeParam).subscribe({
+      next: (data) => {
+        this.courses = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.errorMessage = parseApiError(err, 'Failed to load courses.').message;
+        this.loading = false;
+      },
+    });
+  }
+
+  toggleActive(course: Course): void {
+    this.errorMessage = null;
+    this.courseService
+      .update(course.courseId, {
+        courseCode: course.courseCode,
+        title: course.title,
+        category: course.category,
+        durationHours: course.durationHours,
+        fee: course.fee,
+        description: course.description,
+        active: !course.active,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.successMessage = `Course ${updated.courseCode} marked as ${updated.active ? 'Active' : 'Inactive'}.`;
+          this.loadCourses();
+        },
+        error: (err) => {
+          this.errorMessage = parseApiError(err, 'Unable to update course status.').message;
+        },
+      });
+  }
+
+  promptDelete(course: Course): void {
+    this.errorMessage = null;
+    this.deleteTarget = course;
+  }
+
+  confirmDelete(): void {
+    const target = this.deleteTarget;
+    if (!target) return;
+    this.deleting = true;
+    this.courseService.delete(target.courseId).subscribe({
+      next: () => {
+        this.deleting = false;
+        this.deleteTarget = null;
+        this.successMessage = `Course ${target.courseCode} deleted.`;
+        this.loadCourses();
+      },
+      error: (err) => {
+        this.deleting = false;
+        this.deleteTarget = null;
+        this.errorMessage = parseApiError(err, 'Cannot delete course.').message;
+      },
+    });
+  }
+}

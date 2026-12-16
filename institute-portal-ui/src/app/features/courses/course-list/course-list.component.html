@@ -1,0 +1,109 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Course Catalogue</h1>
+    <p class="page-subtitle">Manage curriculum offerings, instructional hours, fees, and availability.</p>
+  </div>
+  <a routerLink="/courses/new" class="btn btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> New Course
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
+<app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
+
+<app-data-table
+  [search]="search"
+  searchPlaceholder="Search by code, title, or category..."
+  [empty]="courses.length === 0"
+  [loading]="loading"
+  emptyTitle="No courses found"
+  emptyMessage="Create a course or adjust your filter criteria."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter courses by status">
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'all'" (click)="onFilterChange('all')">All</button>
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'true'" (click)="onFilterChange('true')">Active</button>
+    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'false'" (click)="onFilterChange('false')">Inactive</button>
+  </div>
+
+  <a empty-action routerLink="/courses/new" class="btn btn-sm btn-brand">Add Course</a>
+
+  <app-loading-spinner *ngIf="loading" label="Loading courses..."></app-loading-spinner>
+
+  <table *ngIf="!loading" class="table portal-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Title &amp; Category</th>
+        <th class="text-end">Duration</th>
+        <th class="text-end">Fee</th>
+        <th class="text-center">Batches</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let course of courses">
+        <td><span class="mono-code">{{ course.courseCode }}</span></td>
+        <td>
+          <a [routerLink]="['/courses', course.courseId]" class="row-title-link d-block">
+            {{ course.title }}
+          </a>
+          <small class="text-muted">{{ course.category }}</small>
+        </td>
+        <td class="text-end tabular-nums">{{ course.durationHours }} hrs</td>
+        <td class="text-end tabular-nums fw-medium">{{ course.fee | number: '1.2-2' }}</td>
+        <td class="text-center tabular-nums">{{ course.batchCount }}</td>
+        <td><app-status-badge [status]="course.active"></app-status-badge></td>
+        <td class="text-end text-nowrap">
+          <div class="row-action-group">
+            <a
+              [routerLink]="['/courses', course.courseId]"
+              class="icon-action-btn"
+              title="View details"
+              aria-label="View course details"
+            >
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </a>
+            <a
+              [routerLink]="['/courses', course.courseId, 'edit']"
+              class="icon-action-btn"
+              title="Edit course"
+              aria-label="Edit course"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn warn"
+              [title]="course.active ? 'Deactivate course' : 'Activate course'"
+              [attr.aria-label]="course.active ? 'Deactivate course' : 'Activate course'"
+              (click)="toggleActive(course)"
+            >
+              <i [class]="course.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete course"
+              aria-label="Delete course"
+              (click)="promptDelete(course)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget"
+  title="Delete Course"
+  [message]="'Delete course ' + (deleteTarget ? deleteTarget.courseCode : '') + '? Courses referenced by batches cannot be hard-deleted and should be deactivated instead.'"
+  confirmLabel="Delete Course"
+  [busy]="deleting"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget = null"
+></app-confirm-dialog>
