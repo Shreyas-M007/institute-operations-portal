@@ -13,8 +13,10 @@ import { Component, HostListener, input, output } from '@angular/core';
           [attr.aria-labelledby]="'confirm-dialog-title'"
           (click)="$event.stopPropagation()"
         >
-          <div class="modal-header-custom">
-            <h2 id="confirm-dialog-title" class="modal-title-custom">{{ title() }}</h2>
+          <div class="modal-top">
+            <div class="modal-badge" [class]="variant() === 'danger' ? 'danger' : 'primary'">
+              <i [class]="variant() === 'danger' ? 'bi bi-exclamation-triangle' : 'bi bi-question-circle'" aria-hidden="true"></i>
+            </div>
             <button
               type="button"
               class="btn-close"
@@ -23,11 +25,12 @@ import { Component, HostListener, input, output } from '@angular/core';
               (click)="cancelled.emit()"
             ></button>
           </div>
+          <h2 id="confirm-dialog-title" class="modal-title-custom">{{ title() }}</h2>
           <p class="modal-message">{{ message() }}</p>
           <div class="modal-actions">
             <button
               type="button"
-              class="btn btn-outline-secondary"
+              class="btn btn-soft"
               [disabled]="busy()"
               (click)="cancelled.emit()"
             >
@@ -41,7 +44,7 @@ import { Component, HostListener, input, output } from '@angular/core';
               (click)="confirmed.emit()"
             >
               @if (busy()) {
-                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
               }
               {{ confirmLabel() }}
             </button>
@@ -55,8 +58,8 @@ import { Component, HostListener, input, output } from '@angular/core';
       .modal-backdrop-custom {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(3px);
+        background: rgba(17, 19, 21, 0.48);
+        backdrop-filter: blur(4px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -66,34 +69,51 @@ import { Component, HostListener, input, output } from '@angular/core';
       .modal-panel {
         background: #ffffff;
         border: 1px solid var(--border-default);
-        border-radius: 14px;
+        border-radius: var(--radius-lg);
         box-shadow: var(--shadow-modal);
         width: 100%;
         max-width: 440px;
-        padding: 1.35rem;
+        padding: 1.4rem;
       }
-      .modal-header-custom {
+      .modal-top {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+      .modal-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+      }
+      .modal-badge.danger {
+        background: var(--status-red-bg);
+        color: var(--status-red-text);
+      }
+      .modal-badge.primary {
+        background: var(--accent-soft);
+        color: var(--accent);
       }
       .modal-title-custom {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 700;
-        margin: 0;
-        color: var(--text-primary);
+        margin: 0 0 0.45rem;
+        color: var(--ink-primary);
       }
       .modal-message {
-        color: var(--text-secondary);
-        font-size: 0.92rem;
-        margin: 0 0 1.35rem;
+        color: var(--ink-secondary);
+        font-size: 0.9rem;
+        margin: 0 0 1.4rem;
+        line-height: 1.5;
       }
       .modal-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 0.6rem;
+        gap: 0.55rem;
       }
     `,
   ],

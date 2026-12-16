@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { parseApiError } from '../../core/models/api-error.model';
 import { Trainer } from '../../core/models/trainer.model';
@@ -16,7 +15,6 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     RouterLink,
     DataTable,
     StatusBadge,
@@ -28,9 +26,11 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
     <div class="page-header">
       <div>
         <h1 class="page-title">Trainer Directory</h1>
-        <p class="page-subtitle">Manage faculty profiles, technical expertise, and batch assignments.</p>
+        <p class="page-subtitle">Manage faculty profiles, technical expertise, and batch allocations.</p>
       </div>
-      <a routerLink="/trainers/new" class="btn btn-brand">+ New Trainer</a>
+      <a routerLink="/trainers/new" class="btn btn-brand">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> New Trainer
+      </a>
     </div>
 
     <app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
@@ -45,18 +45,10 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
       emptyMessage="Register a trainer or adjust your search filter."
       (searchChange)="onSearchChange($event)"
     >
-      <div table-filters>
-        <label for="trainer-active-filter" class="visually-hidden">Filter by status</label>
-        <select
-          id="trainer-active-filter"
-          class="form-select form-select-sm"
-          [ngModel]="activeFilter()"
-          (ngModelChange)="onFilterChange($event)"
-        >
-          <option value="all">All Trainers</option>
-          <option value="true">Active Only</option>
-          <option value="false">Inactive Only</option>
-        </select>
+      <div table-filters class="filter-tabs" role="tablist" aria-label="Filter trainers by status">
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'all'" (click)="onFilterChange('all')">All</button>
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'true'" (click)="onFilterChange('true')">Active</button>
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'false'" (click)="onFilterChange('false')">Inactive</button>
       </div>
 
       <a empty-action routerLink="/trainers/new" class="btn btn-sm btn-brand">Add Trainer</a>
@@ -80,31 +72,51 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
               <tr>
                 <td><span class="mono-code">{{ trainer.trainerCode }}</span></td>
                 <td>
-                  <a [routerLink]="['/trainers', trainer.trainerId]" class="fw-semibold text-decoration-none text-dark">
+                  <a [routerLink]="['/trainers', trainer.trainerId]" class="row-title-link d-block">
                     {{ trainer.fullName }}
                   </a>
-                  <div class="small text-muted">{{ trainer.email }} · {{ trainer.phone }}</div>
+                  <small class="text-muted">{{ trainer.email }} · {{ trainer.phone }}</small>
                 </td>
                 <td>{{ trainer.expertise }}</td>
                 <td class="text-center tabular-nums">{{ trainer.batchCount }}</td>
                 <td><app-status-badge [status]="trainer.active" /></td>
                 <td class="text-end text-nowrap">
-                  <a [routerLink]="['/trainers', trainer.trainerId]" class="btn btn-sm btn-outline-secondary me-1">View</a>
-                  <a [routerLink]="['/trainers', trainer.trainerId, 'edit']" class="btn btn-sm btn-outline-primary me-1">Edit</a>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-warning me-1"
-                    (click)="toggleActive(trainer)"
-                  >
-                    {{ trainer.active ? 'Deactivate' : 'Activate' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    (click)="promptDelete(trainer)"
-                  >
-                    Delete
-                  </button>
+                  <div class="row-action-group">
+                    <a
+                      [routerLink]="['/trainers', trainer.trainerId]"
+                      class="icon-action-btn"
+                      title="View profile"
+                      aria-label="View trainer profile"
+                    >
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </a>
+                    <a
+                      [routerLink]="['/trainers', trainer.trainerId, 'edit']"
+                      class="icon-action-btn"
+                      title="Edit trainer"
+                      aria-label="Edit trainer"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="icon-action-btn warn"
+                      [title]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+                      [attr.aria-label]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+                      (click)="toggleActive(trainer)"
+                    >
+                      <i [class]="trainer.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-action-btn danger"
+                      title="Delete trainer"
+                      aria-label="Delete trainer"
+                      (click)="promptDelete(trainer)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }

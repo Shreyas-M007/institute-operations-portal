@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { parseApiError } from '../../core/models/api-error.model';
 import { Course } from '../../core/models/course.model';
@@ -16,7 +15,6 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     RouterLink,
     DataTable,
     StatusBadge,
@@ -28,9 +26,11 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
     <div class="page-header">
       <div>
         <h1 class="page-title">Course Catalogue</h1>
-        <p class="page-subtitle">Manage training courses, hours, fees, and active status.</p>
+        <p class="page-subtitle">Manage curriculum offerings, instructional hours, fees, and availability.</p>
       </div>
-      <a routerLink="/courses/new" class="btn btn-brand">+ New Course</a>
+      <a routerLink="/courses/new" class="btn btn-brand">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> New Course
+      </a>
     </div>
 
     <app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
@@ -45,18 +45,10 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
       emptyMessage="Create a course or adjust your filter criteria."
       (searchChange)="onSearchChange($event)"
     >
-      <div table-filters class="d-flex align-items-center gap-2">
-        <label for="course-active-filter" class="visually-hidden">Filter by status</label>
-        <select
-          id="course-active-filter"
-          class="form-select form-select-sm"
-          [ngModel]="activeFilter()"
-          (ngModelChange)="onFilterChange($event)"
-        >
-          <option value="all">All Statuses</option>
-          <option value="true">Active Only</option>
-          <option value="false">Inactive Only</option>
-        </select>
+      <div table-filters class="filter-tabs" role="tablist" aria-label="Filter courses by status">
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'all'" (click)="onFilterChange('all')">All</button>
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'true'" (click)="onFilterChange('true')">Active</button>
+        <button type="button" class="filter-tab-btn" [class.active]="activeFilter() === 'false'" (click)="onFilterChange('false')">Inactive</button>
       </div>
 
       <a empty-action routerLink="/courses/new" class="btn btn-sm btn-brand">Add Course</a>
@@ -81,32 +73,52 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
               <tr>
                 <td><span class="mono-code">{{ course.courseCode }}</span></td>
                 <td>
-                  <a [routerLink]="['/courses', course.courseId]" class="fw-semibold text-decoration-none text-dark">
+                  <a [routerLink]="['/courses', course.courseId]" class="row-title-link d-block">
                     {{ course.title }}
                   </a>
-                  <div class="small text-muted">{{ course.category }}</div>
+                  <small class="text-muted">{{ course.category }}</small>
                 </td>
                 <td class="text-end tabular-nums">{{ course.durationHours }} hrs</td>
-                <td class="text-end tabular-nums">{{ course.fee | number: '1.2-2' }}</td>
+                <td class="text-end tabular-nums fw-medium">{{ course.fee | number: '1.2-2' }}</td>
                 <td class="text-center tabular-nums">{{ course.batchCount }}</td>
                 <td><app-status-badge [status]="course.active" /></td>
                 <td class="text-end text-nowrap">
-                  <a [routerLink]="['/courses', course.courseId]" class="btn btn-sm btn-outline-secondary me-1">View</a>
-                  <a [routerLink]="['/courses', course.courseId, 'edit']" class="btn btn-sm btn-outline-primary me-1">Edit</a>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-warning me-1"
-                    (click)="toggleActive(course)"
-                  >
-                    {{ course.active ? 'Deactivate' : 'Activate' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    (click)="promptDelete(course)"
-                  >
-                    Delete
-                  </button>
+                  <div class="row-action-group">
+                    <a
+                      [routerLink]="['/courses', course.courseId]"
+                      class="icon-action-btn"
+                      title="View details"
+                      aria-label="View course details"
+                    >
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </a>
+                    <a
+                      [routerLink]="['/courses', course.courseId, 'edit']"
+                      class="icon-action-btn"
+                      title="Edit course"
+                      aria-label="Edit course"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="icon-action-btn warn"
+                      [title]="course.active ? 'Deactivate course' : 'Activate course'"
+                      [attr.aria-label]="course.active ? 'Deactivate course' : 'Activate course'"
+                      (click)="toggleActive(course)"
+                    >
+                      <i [class]="course.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-action-btn danger"
+                      title="Delete course"
+                      aria-label="Delete course"
+                      (click)="promptDelete(course)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -154,8 +166,7 @@ export class CourseList implements OnInit {
 
   loadCourses(): void {
     this.loading.set(true);
-    const activeParam =
-      this.activeFilter() === 'all' ? null : this.activeFilter() === 'true';
+    const activeParam = this.activeFilter() === 'all' ? null : this.activeFilter() === 'true';
     this.courseService.getAll(this.search(), activeParam).subscribe({
       next: (data) => {
         this.courses.set(data);

@@ -16,17 +16,25 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [CommonModule, RouterLink, StatusBadge, AlertBanner, ConfirmDialog, LoadingSpinner],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/courses">Courses</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ course()?.courseCode ?? 'Details' }}</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ course()?.title ?? 'Course Details' }}</h1>
-        <p class="page-subtitle">Course specifications and associated training batches.</p>
+        <p class="page-subtitle">Curriculum specifications and associated training cohorts.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a routerLink="/courses" class="btn btn-outline-secondary">All Courses</a>
+        <a routerLink="/courses" class="btn btn-soft">All Courses</a>
         @if (course(); as c) {
-          <a [routerLink]="['/courses', c.courseId, 'edit']" class="btn btn-outline-primary">Edit</a>
+          <a [routerLink]="['/courses', c.courseId, 'edit']" class="btn btn-soft">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+          </a>
           <a [routerLink]="['/batches/new']" [queryParams]="{ courseId: c.courseId }" class="btn btn-brand">
-            + Schedule Batch
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
           </a>
         }
       </div>
@@ -43,12 +51,19 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <span class="mono-code">{{ c.courseCode }}</span>
             <app-status-badge [status]="c.active" />
           </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-warning" (click)="toggleActive(c)">
-              {{ c.active ? 'Deactivate Course' : 'Activate Course' }}
+          <div class="row-action-group">
+            <button type="button" class="btn btn-sm btn-soft" (click)="toggleActive(c)">
+              <i [class]="c.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+              {{ c.active ? 'Deactivate' : 'Activate' }}
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmOpen.set(true)">
-              Delete
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete course"
+              aria-label="Delete course"
+              (click)="confirmOpen.set(true)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -103,13 +118,17 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
                   <tr>
                     <td><span class="mono-code">{{ b.batchCode }}</span></td>
                     <td>{{ b.trainerName }}</td>
-                    <td class="small tabular-nums">{{ b.startDate }} &rarr; {{ b.endDate }}</td>
+                    <td class="small tabular-nums text-muted">{{ b.startDate }} &rarr; {{ b.endDate }}</td>
                     <td><app-status-badge [status]="b.mode" /></td>
-                    <td class="tabular-nums">{{ b.enrolledCount }}/{{ b.capacity }}</td>
+                    <td class="tabular-nums fw-medium">{{ b.enrolledCount }}/{{ b.capacity }}</td>
                     <td><app-status-badge [status]="b.status" /></td>
                     <td class="text-end">
-                      <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-sm btn-outline-primary me-1">Roster</a>
-                      <a [routerLink]="['/batches', b.batchId]" class="btn btn-sm btn-outline-secondary">Details</a>
+                      <div class="row-action-group">
+                        <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-sm btn-soft">Roster</a>
+                        <a [routerLink]="['/batches', b.batchId]" class="icon-action-btn" title="View batch" aria-label="View batch">
+                          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 }

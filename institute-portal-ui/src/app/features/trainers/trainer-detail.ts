@@ -16,15 +16,23 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [CommonModule, RouterLink, StatusBadge, AlertBanner, ConfirmDialog, LoadingSpinner],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/trainers">Trainers</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ trainer()?.trainerCode ?? 'Profile' }}</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ trainer()?.fullName ?? 'Trainer Profile' }}</h1>
-        <p class="page-subtitle">Contact profile, expertise, and assigned training cohorts.</p>
+        <p class="page-subtitle">Contact details, domain expertise, and assigned cohorts.</p>
       </div>
       <div class="d-flex gap-2">
-        <a routerLink="/trainers" class="btn btn-outline-secondary">All Trainers</a>
+        <a routerLink="/trainers" class="btn btn-soft">All Trainers</a>
         @if (trainer(); as t) {
-          <a [routerLink]="['/trainers', t.trainerId, 'edit']" class="btn btn-brand">Edit Trainer</a>
+          <a [routerLink]="['/trainers', t.trainerId, 'edit']" class="btn btn-brand">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit Trainer
+          </a>
         }
       </div>
     </div>
@@ -40,12 +48,19 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <span class="mono-code">{{ t.trainerCode }}</span>
             <app-status-badge [status]="t.active" />
           </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-warning" (click)="toggleActive(t)">
+          <div class="row-action-group">
+            <button type="button" class="btn btn-sm btn-soft" (click)="toggleActive(t)">
+              <i [class]="t.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
               {{ t.active ? 'Deactivate' : 'Activate' }}
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmOpen.set(true)">
-              Delete
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete trainer"
+              aria-label="Delete trainer"
+              (click)="confirmOpen.set(true)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -95,14 +110,18 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
                 @for (b of batches(); track b.batchId) {
                   <tr>
                     <td><span class="mono-code">{{ b.batchCode }}</span></td>
-                    <td>{{ b.courseTitle }}</td>
-                    <td class="small tabular-nums">{{ b.startDate }} &rarr; {{ b.endDate }}</td>
+                    <td class="fw-medium">{{ b.courseTitle }}</td>
+                    <td class="small tabular-nums text-muted">{{ b.startDate }} &rarr; {{ b.endDate }}</td>
                     <td><app-status-badge [status]="b.mode" /></td>
-                    <td class="tabular-nums">{{ b.enrolledCount }}/{{ b.capacity }}</td>
+                    <td class="tabular-nums fw-medium">{{ b.enrolledCount }}/{{ b.capacity }}</td>
                     <td><app-status-badge [status]="b.status" /></td>
                     <td class="text-end">
-                      <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-sm btn-outline-primary me-1">Roster</a>
-                      <a [routerLink]="['/batches', b.batchId]" class="btn btn-sm btn-outline-secondary">Details</a>
+                      <div class="row-action-group">
+                        <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-sm btn-soft">Roster</a>
+                        <a [routerLink]="['/batches', b.batchId]" class="icon-action-btn" title="View batch" aria-label="View batch">
+                          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 }

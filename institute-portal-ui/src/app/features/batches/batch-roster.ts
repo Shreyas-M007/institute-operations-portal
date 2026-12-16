@@ -26,16 +26,26 @@ import { AttendanceEditor } from '../enrolments/attendance-editor';
     AttendanceEditor,
   ],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/batches">Batches</a>
+      <span aria-hidden="true">/</span>
+      @if (batch(); as b) {
+        <a [routerLink]="['/batches', b.batchId]">{{ b.batchCode }}</a>
+        <span aria-hidden="true">/</span>
+      }
+      <span>Roster</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">Batch Roster &amp; Attendance</h1>
-        <p class="page-subtitle">Manage enrolled students, remaining seats, attendance percentages, and withdrawals.</p>
+        <p class="page-subtitle">Manage enrolled learners, seat capacity, attendance percentages, and withdrawals.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
         @if (batch(); as b) {
-          <a [routerLink]="['/batches', b.batchId]" class="btn btn-outline-secondary">Batch Details</a>
+          <a [routerLink]="['/batches', b.batchId]" class="btn btn-soft">Batch Details</a>
           <a [routerLink]="['/enrolments/new']" [queryParams]="{ batchId: b.batchId }" class="btn btn-brand">
-            + Enrol Student
+            <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
           </a>
         }
       </div>
@@ -49,11 +59,11 @@ import { AttendanceEditor } from '../enrolments/attendance-editor';
     } @else if (batch(); as b) {
       <div class="surface-card mb-4">
         <div class="surface-card-body">
-          <div class="detail-grid">
+          <div class="detail-grid align-items-center">
             <div>
               <div class="detail-item-label">Batch</div>
-              <div class="detail-item-value">
-                <span class="mono-code me-2">{{ b.batchCode }}</span>
+              <div class="detail-item-value d-flex align-items-center gap-2">
+                <span class="mono-code">{{ b.batchCode }}</span>
                 <app-status-badge [status]="b.status" />
               </div>
             </div>
@@ -62,12 +72,19 @@ import { AttendanceEditor } from '../enrolments/attendance-editor';
               <div class="detail-item-value">{{ b.courseTitle }} · {{ b.trainerName }}</div>
             </div>
             <div>
-              <div class="detail-item-label">Active Capacity</div>
-              <div class="detail-item-value tabular-nums">
+              <div class="detail-item-label">Seat Occupancy</div>
+              <div class="detail-item-value tabular-nums mb-1">
                 <strong>{{ b.enrolledCount }}</strong> / {{ b.capacity }} enrolled
                 @if (b.waitlistedCount > 0) {
                   <span class="text-muted small">({{ b.waitlistedCount }} waitlisted)</span>
                 }
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill"
+                  [class.full]="b.remainingSeats === 0"
+                  [style.width.%]="utilization(b.enrolledCount, b.capacity)"
+                ></div>
               </div>
             </div>
             <div>
@@ -88,7 +105,7 @@ import { AttendanceEditor } from '../enrolments/attendance-editor';
           <h2 class="h6 fw-bold mb-0">Enrolment Roster ({{ roster().length }} records)</h2>
         </div>
         @if (roster().length === 0) {
-          <div class="p-4 text-center text-muted">
+          <div class="p-5 text-center text-muted">
             No students enrolled in this batch yet.
             <a [routerLink]="['/enrolments/new']" [queryParams]="{ batchId: b.batchId }">Enrol a student</a>.
           </div>
@@ -110,33 +127,47 @@ import { AttendanceEditor } from '../enrolments/attendance-editor';
                 @for (row of roster(); track row.enrolmentId) {
                   <tr>
                     <td>
-                      <a [routerLink]="['/students', row.studentId]" class="text-decoration-none fw-semibold text-dark">
+                      <a [routerLink]="['/students', row.studentId]" class="row-title-link d-block">
                         {{ row.studentName }}
                       </a>
-                      <div><span class="mono-code">{{ row.studentCode }}</span></div>
+                      <span class="mono-code">{{ row.studentCode }}</span>
                     </td>
                     <td class="small text-muted">{{ row.studentEmail }}</td>
-                    <td class="small tabular-nums">{{ row.enrolmentDate }}</td>
-                    <td class="tabular-nums fw-semibold">{{ row.attendancePercentage | number: '1.2-2' }}%</td>
+                    <td class="small tabular-nums text-muted">{{ row.enrolmentDate }}</td>
+                    <td style="min-width: 145px;">
+                      <div class="tabular-nums fw-semibold small mb-1">{{ row.attendancePercentage | number: '1.2-2' }}%</div>
+                      <div class="meter-track">
+                        <div
+                          class="meter-fill"
+                          [class.warn]="row.attendancePercentage < 75 && row.attendancePercentage >= 50"
+                          [class.full]="row.attendancePercentage < 50"
+                          [style.width.%]="row.attendancePercentage"
+                        ></div>
+                      </div>
+                    </td>
                     <td><app-status-badge [status]="row.status" /></td>
                     <td class="small text-muted">{{ row.remarks || '—' }}</td>
                     <td class="text-end text-nowrap">
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-primary me-1"
-                        (click)="editingRow.set(row)"
-                      >
-                        Attendance / Status
-                      </button>
-                      @if (row.status !== 'Withdrawn') {
+                      <div class="row-action-group">
                         <button
                           type="button"
-                          class="btn btn-sm btn-outline-danger"
-                          (click)="withdrawTarget.set(row)"
+                          class="btn btn-sm btn-soft"
+                          (click)="editingRow.set(row)"
                         >
-                          Withdraw
+                          <i class="bi bi-sliders2" aria-hidden="true"></i> Attendance
                         </button>
-                      }
+                        @if (row.status !== 'Withdrawn') {
+                          <button
+                            type="button"
+                            class="icon-action-btn danger"
+                            title="Withdraw student"
+                            aria-label="Withdraw student"
+                            (click)="withdrawTarget.set(row)"
+                          >
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                          </button>
+                        }
+                      </div>
                     </td>
                   </tr>
                 }
@@ -200,6 +231,11 @@ export class BatchRoster implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  utilization(enrolled: number, capacity: number): number {
+    if (!capacity || capacity <= 0) return 0;
+    return Math.min(100, Math.round((enrolled / capacity) * 100));
   }
 
   onSaved(updated: Enrolment): void {

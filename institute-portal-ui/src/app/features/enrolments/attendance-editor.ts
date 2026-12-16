@@ -91,10 +91,10 @@ import { getControlError, isInvalid } from '../../shared/utils/form-helpers';
               ></textarea>
             </div>
 
-            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
               <button
                 type="button"
-                class="btn btn-outline-secondary"
+                class="btn btn-soft"
                 [disabled]="saving()"
                 (click)="closed.emit()"
               >
@@ -102,7 +102,7 @@ import { getControlError, isInvalid } from '../../shared/utils/form-helpers';
               </button>
               <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving()">
                 @if (saving()) {
-                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                 }
                 Save Changes
               </button>
@@ -117,8 +117,8 @@ import { getControlError, isInvalid } from '../../shared/utils/form-helpers';
       .modal-backdrop-custom {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(3px);
+        background: rgba(17, 19, 21, 0.48);
+        backdrop-filter: blur(4px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -128,11 +128,11 @@ import { getControlError, isInvalid } from '../../shared/utils/form-helpers';
       .modal-panel {
         background: #ffffff;
         border: 1px solid var(--border-default);
-        border-radius: 14px;
+        border-radius: var(--radius-lg);
         box-shadow: var(--shadow-modal);
         width: 100%;
         max-width: 480px;
-        padding: 1.35rem;
+        padding: 1.45rem;
       }
     `,
   ],

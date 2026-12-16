@@ -18,12 +18,18 @@ import {
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, AlertBanner, LoadingSpinner],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/students">Students</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ isEditMode() ? 'Edit Student' : 'Register Student' }}</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ isEditMode() ? 'Edit Student' : 'Register Student' }}</h1>
         <p class="page-subtitle">Capture student identity, contact details, academic background, and status.</p>
       </div>
-      <a routerLink="/students" class="btn btn-outline-secondary">Back to Students</a>
+      <a routerLink="/students" class="btn btn-soft">All Students</a>
     </div>
 
     <app-alert-banner
@@ -33,127 +39,137 @@ import {
       (dismissed)="errorMessage.set(null)"
     />
 
-    <div class="surface-card">
-      <div class="surface-card-body">
-        @if (loading()) {
-          <app-loading-spinner label="Loading student..." />
-        } @else {
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label for="studentCode" class="field-label">Student Code <span class="required-mark">*</span></label>
-                <input
-                  id="studentCode"
-                  type="text"
-                  class="form-control"
-                  formControlName="studentCode"
-                  placeholder="e.g. STU-2026-009"
-                  [class.is-invalid]="invalid('studentCode')"
-                />
-                @if (err('studentCode', 'Student code'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
+    @if (loading()) {
+      <div class="surface-card"><app-loading-spinner label="Loading student..." /></div>
+    } @else {
+      <div class="form-layout">
+        <div class="surface-card">
+          <div class="surface-card-body">
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="studentCode" class="field-label">Student Code <span class="required-mark">*</span></label>
+                  <input
+                    id="studentCode"
+                    type="text"
+                    class="form-control"
+                    formControlName="studentCode"
+                    placeholder="e.g. STU-2026-009"
+                    [class.is-invalid]="invalid('studentCode')"
+                  />
+                  @if (err('studentCode', 'Student code'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-8">
+                  <label for="fullName" class="field-label">Full Name <span class="required-mark">*</span></label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    class="form-control"
+                    formControlName="fullName"
+                    placeholder="e.g. Aarav Mehta"
+                    [class.is-invalid]="invalid('fullName')"
+                  />
+                  @if (err('fullName', 'Full name'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label for="email" class="field-label">Email <span class="required-mark">*</span></label>
+                  <input
+                    id="email"
+                    type="email"
+                    class="form-control"
+                    formControlName="email"
+                    placeholder="student@student.example"
+                    [class.is-invalid]="invalid('email')"
+                  />
+                  @if (err('email', 'Email'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-6">
+                  <label for="phone" class="field-label">Phone (10–15 digits) <span class="required-mark">*</span></label>
+                  <input
+                    id="phone"
+                    type="text"
+                    class="form-control"
+                    formControlName="phone"
+                    placeholder="e.g. 9880100001"
+                    [class.is-invalid]="invalid('phone')"
+                  />
+                  @if (err('phone', 'Phone'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-5">
+                  <label for="qualification" class="field-label">Qualification <span class="required-mark">*</span></label>
+                  <input
+                    id="qualification"
+                    type="text"
+                    class="form-control"
+                    formControlName="qualification"
+                    placeholder="e.g. B.E. Computer Science"
+                    [class.is-invalid]="invalid('qualification')"
+                  />
+                  @if (err('qualification', 'Qualification'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-4">
+                  <label for="registrationDate" class="field-label">Registration Date <span class="required-mark">*</span></label>
+                  <input
+                    id="registrationDate"
+                    type="date"
+                    class="form-control"
+                    formControlName="registrationDate"
+                    [class.is-invalid]="invalid('registrationDate')"
+                  />
+                  @if (err('registrationDate', 'Registration date'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
+
+                <div class="col-md-3">
+                  <label for="status" class="field-label">Status <span class="required-mark">*</span></label>
+                  <select id="status" class="form-select" formControlName="status" [class.is-invalid]="invalid('status')">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                  @if (err('status', 'Status'); as msg) {
+                    <span class="field-error">{{ msg }}</span>
+                  }
+                </div>
               </div>
 
-              <div class="col-md-8">
-                <label for="fullName" class="field-label">Full Name <span class="required-mark">*</span></label>
-                <input
-                  id="fullName"
-                  type="text"
-                  class="form-control"
-                  formControlName="fullName"
-                  placeholder="e.g. Aarav Mehta"
-                  [class.is-invalid]="invalid('fullName')"
-                />
-                @if (err('fullName', 'Full name'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
+              <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a routerLink="/students" class="btn btn-soft">Cancel</a>
+                <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving()">
+                  @if (saving()) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  }
+                  {{ isEditMode() ? 'Update Student' : 'Save Student' }}
+                </button>
               </div>
+            </form>
+          </div>
+        </div>
 
-              <div class="col-md-6">
-                <label for="email" class="field-label">Email <span class="required-mark">*</span></label>
-                <input
-                  id="email"
-                  type="email"
-                  class="form-control"
-                  formControlName="email"
-                  placeholder="student@student.example"
-                  [class.is-invalid]="invalid('email')"
-                />
-                @if (err('email', 'Email'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
-              </div>
-
-              <div class="col-md-6">
-                <label for="phone" class="field-label">Phone (10–15 digits) <span class="required-mark">*</span></label>
-                <input
-                  id="phone"
-                  type="text"
-                  class="form-control"
-                  formControlName="phone"
-                  placeholder="e.g. 9880100001"
-                  [class.is-invalid]="invalid('phone')"
-                />
-                @if (err('phone', 'Phone'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
-              </div>
-
-              <div class="col-md-5">
-                <label for="qualification" class="field-label">Qualification <span class="required-mark">*</span></label>
-                <input
-                  id="qualification"
-                  type="text"
-                  class="form-control"
-                  formControlName="qualification"
-                  placeholder="e.g. B.E. Computer Science"
-                  [class.is-invalid]="invalid('qualification')"
-                />
-                @if (err('qualification', 'Qualification'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
-              </div>
-
-              <div class="col-md-4">
-                <label for="registrationDate" class="field-label">Registration Date <span class="required-mark">*</span></label>
-                <input
-                  id="registrationDate"
-                  type="date"
-                  class="form-control"
-                  formControlName="registrationDate"
-                  [class.is-invalid]="invalid('registrationDate')"
-                />
-                @if (err('registrationDate', 'Registration date'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
-              </div>
-
-              <div class="col-md-3">
-                <label for="status" class="field-label">Status <span class="required-mark">*</span></label>
-                <select id="status" class="form-select" formControlName="status" [class.is-invalid]="invalid('status')">
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-                @if (err('status', 'Status'); as msg) {
-                  <span class="field-error">{{ msg }}</span>
-                }
-              </div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-              <a routerLink="/students" class="btn btn-outline-secondary">Cancel</a>
-              <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving()">
-                @if (saving()) {
-                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-                }
-                {{ isEditMode() ? 'Update Student' : 'Save Student' }}
-              </button>
-            </div>
-          </form>
-        }
+        <aside class="guide-panel">
+          <h2 class="h6 fw-bold mb-2">Registration Notes</h2>
+          <ul class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+            <li><strong>Student Code</strong> and <strong>Email</strong> are unique master identifiers.</li>
+            <li>Only <strong>Active</strong> students can be enrolled into scheduled or running cohorts.</li>
+          </ul>
+        </aside>
       </div>
-    </div>
+    }
   `,
 })
 export class StudentForm implements OnInit {

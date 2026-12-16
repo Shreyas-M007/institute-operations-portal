@@ -16,17 +16,25 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [CommonModule, RouterLink, StatusBadge, AlertBanner, ConfirmDialog, LoadingSpinner],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/students">Students</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ student()?.studentCode ?? 'Record' }}</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ student()?.fullName ?? 'Student Record' }}</h1>
-        <p class="page-subtitle">Student profile, enrolment records, and attendance history.</p>
+        <p class="page-subtitle">Student profile, enrolment history, and attendance performance.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a routerLink="/students" class="btn btn-outline-secondary">All Students</a>
+        <a routerLink="/students" class="btn btn-soft">All Students</a>
         @if (student(); as s) {
-          <a [routerLink]="['/students', s.studentId, 'edit']" class="btn btn-outline-primary">Edit</a>
+          <a [routerLink]="['/students', s.studentId, 'edit']" class="btn btn-soft">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+          </a>
           <a [routerLink]="['/enrolments/new']" [queryParams]="{ studentId: s.studentId }" class="btn btn-brand">
-            + Enrol in Batch
+            <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol in Batch
           </a>
         }
       </div>
@@ -43,12 +51,18 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <span class="mono-code">{{ s.studentCode }}</span>
             <app-status-badge [status]="s.status" />
           </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-warning" (click)="toggleStatus(s)">
+          <div class="row-action-group">
+            <button type="button" class="btn btn-sm btn-soft" (click)="toggleStatus(s)">
               {{ s.status === 'Active' ? 'Set Inactive' : 'Set Active' }}
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmOpen.set(true)">
-              Delete
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete student"
+              aria-label="Delete student"
+              (click)="confirmOpen.set(true)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -98,13 +112,23 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
                 @for (e of enrolments(); track e.enrolmentId) {
                   <tr>
                     <td><span class="mono-code">{{ e.batchCode }}</span></td>
-                    <td>{{ e.courseTitle }}</td>
-                    <td class="tabular-nums small">{{ e.enrolmentDate }}</td>
-                    <td class="tabular-nums fw-semibold">{{ e.attendancePercentage | number: '1.2-2' }}%</td>
+                    <td class="fw-medium">{{ e.courseTitle }}</td>
+                    <td class="tabular-nums small text-muted">{{ e.enrolmentDate }}</td>
+                    <td style="min-width: 140px;">
+                      <div class="tabular-nums fw-semibold small mb-1">{{ e.attendancePercentage | number: '1.2-2' }}%</div>
+                      <div class="meter-track">
+                        <div
+                          class="meter-fill"
+                          [class.warn]="e.attendancePercentage < 75 && e.attendancePercentage >= 50"
+                          [class.full]="e.attendancePercentage < 50"
+                          [style.width.%]="e.attendancePercentage"
+                        ></div>
+                      </div>
+                    </td>
                     <td><app-status-badge [status]="e.status" /></td>
                     <td class="small text-muted">{{ e.remarks || '—' }}</td>
                     <td class="text-end">
-                      <a [routerLink]="['/batches', e.batchId, 'roster']" class="btn btn-sm btn-outline-primary">
+                      <a [routerLink]="['/batches', e.batchId, 'roster']" class="btn btn-sm btn-soft">
                         Open Roster
                       </a>
                     </td>

@@ -9,11 +9,12 @@ import { FormsModule } from '@angular/forms';
     <div class="surface-card">
       <div class="surface-card-header">
         <div class="search-wrap">
+          <i class="bi bi-search search-icon" aria-hidden="true"></i>
           <label [for]="inputId" class="visually-hidden">{{ searchPlaceholder() }}</label>
           <input
             [id]="inputId"
             type="search"
-            class="form-control form-control-sm"
+            class="form-control form-control-sm search-input"
             [placeholder]="searchPlaceholder()"
             [ngModel]="draftSearch()"
             (ngModelChange)="onInputChange($event)"
@@ -26,6 +27,9 @@ import { FormsModule } from '@angular/forms';
 
       @if (empty() && !loading()) {
         <div class="empty-state" role="status">
+          <div class="empty-icon">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+          </div>
           <p class="empty-title">{{ emptyTitle() }}</p>
           <p class="empty-desc">{{ emptyMessage() }}</p>
           <ng-content select="[empty-action]"></ng-content>
@@ -40,8 +44,21 @@ import { FormsModule } from '@angular/forms';
   styles: [
     `
       .search-wrap {
-        flex: 1 1 260px;
-        max-width: 380px;
+        position: relative;
+        flex: 1 1 280px;
+        max-width: 390px;
+      }
+      .search-icon {
+        position: absolute;
+        left: 0.72rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+      .search-input {
+        padding-left: 2.15rem;
       }
       .toolbar-slot {
         display: flex;
@@ -51,17 +68,29 @@ import { FormsModule } from '@angular/forms';
       }
       .empty-state {
         text-align: center;
-        padding: 3rem 1.5rem;
+        padding: 3.25rem 1.5rem;
+      }
+      .empty-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        color: var(--ink-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
       }
       .empty-title {
-        font-weight: 600;
-        font-size: 1rem;
-        color: var(--text-primary);
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: var(--ink-primary);
         margin: 0 0 0.25rem;
       }
       .empty-desc {
-        color: var(--text-muted);
-        font-size: 0.88rem;
+        color: var(--ink-muted);
+        font-size: 0.86rem;
         margin: 0 0 1rem;
       }
     `,

@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { parseApiError } from '../../core/models/api-error.model';
 import { Student } from '../../core/models/student.model';
@@ -16,7 +15,6 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     RouterLink,
     DataTable,
     StatusBadge,
@@ -28,9 +26,11 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
     <div class="page-header">
       <div>
         <h1 class="page-title">Student Registry</h1>
-        <p class="page-subtitle">Maintain student master records, qualifications, and active status.</p>
+        <p class="page-subtitle">Maintain student master records, qualifications, and enrolment status.</p>
       </div>
-      <a routerLink="/students/new" class="btn btn-brand">+ Register Student</a>
+      <a routerLink="/students/new" class="btn btn-brand">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Register Student
+      </a>
     </div>
 
     <app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
@@ -45,18 +45,10 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
       emptyMessage="Register a student or adjust your search query."
       (searchChange)="onSearchChange($event)"
     >
-      <div table-filters>
-        <label for="student-status-filter" class="visually-hidden">Filter by status</label>
-        <select
-          id="student-status-filter"
-          class="form-select form-select-sm"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="onStatusChange($event)"
-        >
-          <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
+      <div table-filters class="filter-tabs" role="tablist" aria-label="Filter students by status">
+        <button type="button" class="filter-tab-btn" [class.active]="statusFilter() === ''" (click)="onStatusChange('')">All</button>
+        <button type="button" class="filter-tab-btn" [class.active]="statusFilter() === 'Active'" (click)="onStatusChange('Active')">Active</button>
+        <button type="button" class="filter-tab-btn" [class.active]="statusFilter() === 'Inactive'" (click)="onStatusChange('Inactive')">Inactive</button>
       </div>
 
       <a empty-action routerLink="/students/new" class="btn btn-sm btn-brand">Register Student</a>
@@ -81,25 +73,43 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
               <tr>
                 <td><span class="mono-code">{{ student.studentCode }}</span></td>
                 <td>
-                  <a [routerLink]="['/students', student.studentId]" class="fw-semibold text-decoration-none text-dark">
+                  <a [routerLink]="['/students', student.studentId]" class="row-title-link d-block">
                     {{ student.fullName }}
                   </a>
-                  <div class="small text-muted">{{ student.email }} · {{ student.phone }}</div>
+                  <small class="text-muted">{{ student.email }} · {{ student.phone }}</small>
                 </td>
                 <td>{{ student.qualification }}</td>
-                <td class="tabular-nums small">{{ student.registrationDate }}</td>
+                <td class="tabular-nums small text-muted">{{ student.registrationDate }}</td>
                 <td class="text-center tabular-nums">{{ student.enrolmentCount }}</td>
                 <td><app-status-badge [status]="student.status" /></td>
                 <td class="text-end text-nowrap">
-                  <a [routerLink]="['/students', student.studentId]" class="btn btn-sm btn-outline-secondary me-1">View</a>
-                  <a [routerLink]="['/students', student.studentId, 'edit']" class="btn btn-sm btn-outline-primary me-1">Edit</a>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    (click)="promptDelete(student)"
-                  >
-                    Delete
-                  </button>
+                  <div class="row-action-group">
+                    <a
+                      [routerLink]="['/students', student.studentId]"
+                      class="icon-action-btn"
+                      title="View student record"
+                      aria-label="View student record"
+                    >
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </a>
+                    <a
+                      [routerLink]="['/students', student.studentId, 'edit']"
+                      class="icon-action-btn"
+                      title="Edit student"
+                      aria-label="Edit student"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="icon-action-btn danger"
+                      title="Delete student"
+                      aria-label="Delete student"
+                      (click)="promptDelete(student)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }

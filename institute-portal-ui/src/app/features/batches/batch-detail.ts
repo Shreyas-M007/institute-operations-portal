@@ -14,16 +14,26 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [CommonModule, RouterLink, StatusBadge, AlertBanner, ConfirmDialog, LoadingSpinner],
   template: `
+    <div class="page-breadcrumb">
+      <a routerLink="/batches">Batches</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ batch()?.batchCode ?? 'Detail' }}</span>
+    </div>
+
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ batch()?.batchCode ?? 'Batch Detail' }}</h1>
-        <p class="page-subtitle">Schedule summary, trainer allocation, and capacity overview.</p>
+        <p class="page-subtitle">Schedule overview, trainer assignment, and live seat allocation.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a routerLink="/batches" class="btn btn-outline-secondary">All Batches</a>
+        <a routerLink="/batches" class="btn btn-soft">All Batches</a>
         @if (batch(); as b) {
-          <a [routerLink]="['/batches', b.batchId, 'edit']" class="btn btn-outline-primary">Edit Batch</a>
-          <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-brand">Open Batch Roster</a>
+          <a [routerLink]="['/batches', b.batchId, 'edit']" class="btn btn-soft">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit Batch
+          </a>
+          <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-brand">
+            <i class="bi bi-people" aria-hidden="true"></i> Open Roster
+          </a>
         }
       </div>
     </div>
@@ -41,14 +51,20 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <app-status-badge [status]="b.status" />
             <app-status-badge [status]="b.mode" />
           </div>
-          <div class="d-flex gap-2">
+          <div class="row-action-group">
             @if (b.status !== 'Cancelled') {
-              <button type="button" class="btn btn-sm btn-outline-warning" (click)="cancelBatch(b)">
-                Cancel Batch
+              <button type="button" class="btn btn-sm btn-soft" (click)="cancelBatch(b)">
+                <i class="bi bi-slash-circle" aria-hidden="true"></i> Cancel Batch
               </button>
             }
-            <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmOpen.set(true)">
-              Delete
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete batch"
+              aria-label="Delete batch"
+              (click)="confirmOpen.set(true)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -57,7 +73,7 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <div>
               <div class="detail-item-label">Course</div>
               <div class="detail-item-value">
-                <a [routerLink]="['/courses', b.courseId]" class="text-decoration-none">
+                <a [routerLink]="['/courses', b.courseId]" class="row-title-link">
                   {{ b.courseCode }} — {{ b.courseTitle }}
                 </a>
               </div>
@@ -65,7 +81,7 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             <div>
               <div class="detail-item-label">Assigned Trainer</div>
               <div class="detail-item-value">
-                <a [routerLink]="['/trainers', b.trainerId]" class="text-decoration-none">
+                <a [routerLink]="['/trainers', b.trainerId]" class="row-title-link">
                   {{ b.trainerName }} ({{ b.trainerCode }})
                 </a>
               </div>
@@ -76,8 +92,8 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
             </div>
             <div>
               <div class="detail-item-label">Seat Allocation</div>
-              <div class="detail-item-value tabular-nums">
-                {{ b.enrolledCount }} enrolled / {{ b.capacity }} capacity ·
+              <div class="detail-item-value tabular-nums mb-2">
+                {{ b.enrolledCount }} / {{ b.capacity }} enrolled ·
                 <span [class]="b.remainingSeats === 0 ? 'text-danger fw-bold' : 'text-success fw-bold'">
                   {{ b.remainingSeats }} remaining
                 </span>
@@ -85,15 +101,22 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
                   <span class="text-muted"> ({{ b.waitlistedCount }} waitlisted)</span>
                 }
               </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill"
+                  [class.full]="b.remainingSeats === 0"
+                  [style.width.%]="utilization(b.enrolledCount, b.capacity)"
+                ></div>
+              </div>
             </div>
           </div>
 
           <div class="d-flex flex-wrap gap-2 pt-3 border-top">
             <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-brand">
-              View Roster &amp; Attendance
+              <i class="bi bi-people" aria-hidden="true"></i> View Roster &amp; Attendance
             </a>
-            <a [routerLink]="['/enrolments/new']" [queryParams]="{ batchId: b.batchId }" class="btn btn-outline-primary">
-              + Enrol Student in Batch
+            <a [routerLink]="['/enrolments/new']" [queryParams]="{ batchId: b.batchId }" class="btn btn-soft">
+              <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student in Batch
             </a>
           </div>
         </div>
@@ -140,6 +163,11 @@ export class BatchDetail implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  utilization(enrolled: number, capacity: number): number {
+    if (!capacity || capacity <= 0) return 0;
+    return Math.min(100, Math.round((enrolled / capacity) * 100));
   }
 
   cancelBatch(b: Batch): void {

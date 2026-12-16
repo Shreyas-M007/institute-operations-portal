@@ -35,7 +35,9 @@ import { AttendanceEditor } from './attendance-editor';
         <h1 class="page-title">Student Enrolments</h1>
         <p class="page-subtitle">Track active enrolments, waitlists, attendance records, and withdrawals.</p>
       </div>
-      <a routerLink="/enrolments/new" class="btn btn-brand">+ New Enrolment</a>
+      <a routerLink="/enrolments/new" class="btn btn-brand">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> New Enrolment
+      </a>
     </div>
 
     <app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
@@ -43,6 +45,7 @@ import { AttendanceEditor } from './attendance-editor';
 
     <app-data-table
       [search]="search()"
+      [debounceMs]="0"
       searchPlaceholder="Filter by student name, code, batch, or course..."
       [empty]="filteredEnrolments().length === 0"
       [loading]="loading()"
@@ -50,11 +53,12 @@ import { AttendanceEditor } from './attendance-editor';
       emptyMessage="Enrol a student into an available batch or clear your filters."
       (searchChange)="search.set($event)"
     >
-      <div table-filters class="d-flex flex-wrap gap-2">
+      <div table-filters class="d-flex flex-wrap align-items-center gap-2">
         <label for="enrol-batch-filter" class="visually-hidden">Filter by batch</label>
         <select
           id="enrol-batch-filter"
           class="form-select form-select-sm"
+          style="max-width: 240px;"
           [ngModel]="batchFilter()"
           (ngModelChange)="onBatchFilterChange($event)"
         >
@@ -64,19 +68,18 @@ import { AttendanceEditor } from './attendance-editor';
           }
         </select>
 
-        <label for="enrol-status-filter" class="visually-hidden">Filter by status</label>
-        <select
-          id="enrol-status-filter"
-          class="form-select form-select-sm"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="onStatusFilterChange($event)"
-        >
-          <option value="">All Statuses</option>
-          <option value="Enrolled">Enrolled</option>
-          <option value="Waitlisted">Waitlisted</option>
-          <option value="Completed">Completed</option>
-          <option value="Withdrawn">Withdrawn</option>
-        </select>
+        <div class="filter-tabs" role="tablist" aria-label="Filter enrolments by status">
+          @for (opt of statusOptions; track opt.value) {
+            <button
+              type="button"
+              class="filter-tab-btn"
+              [class.active]="statusFilter() === opt.value"
+              (click)="onStatusFilterChange(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
       </div>
 
       <a empty-action routerLink="/enrolments/new" class="btn btn-sm btn-brand">Enrol Student</a>
@@ -100,45 +103,61 @@ import { AttendanceEditor } from './attendance-editor';
             @for (row of filteredEnrolments(); track row.enrolmentId) {
               <tr>
                 <td>
-                  <a [routerLink]="['/students', row.studentId]" class="fw-semibold text-decoration-none text-dark">
+                  <a [routerLink]="['/students', row.studentId]" class="row-title-link d-block">
                     {{ row.studentName }}
                   </a>
-                  <div><span class="mono-code">{{ row.studentCode }}</span></div>
+                  <span class="mono-code">{{ row.studentCode }}</span>
                 </td>
                 <td>
                   <a [routerLink]="['/batches', row.batchId, 'roster']" class="text-decoration-none">
                     <span class="mono-code">{{ row.batchCode }}</span>
                   </a>
-                  <div class="small text-muted">{{ row.courseTitle }}</div>
+                  <div class="small text-muted mt-1">{{ row.courseTitle }}</div>
                 </td>
-                <td class="small tabular-nums">{{ row.enrolmentDate }}</td>
-                <td class="tabular-nums fw-semibold">{{ row.attendancePercentage | number: '1.2-2' }}%</td>
+                <td class="small tabular-nums text-muted">{{ row.enrolmentDate }}</td>
+                <td style="min-width: 140px;">
+                  <div class="tabular-nums fw-semibold small mb-1">{{ row.attendancePercentage | number: '1.2-2' }}%</div>
+                  <div class="meter-track">
+                    <div
+                      class="meter-fill"
+                      [class.warn]="row.attendancePercentage < 75 && row.attendancePercentage >= 50"
+                      [class.full]="row.attendancePercentage < 50"
+                      [style.width.%]="row.attendancePercentage"
+                    ></div>
+                  </div>
+                </td>
                 <td><app-status-badge [status]="row.status" /></td>
                 <td class="small text-muted">{{ row.remarks || '—' }}</td>
                 <td class="text-end text-nowrap">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary me-1"
-                    (click)="editingRow.set(row)"
-                  >
-                    Edit
-                  </button>
-                  @if (row.status !== 'Withdrawn') {
+                  <div class="row-action-group">
                     <button
                       type="button"
-                      class="btn btn-sm btn-outline-warning me-1"
-                      (click)="withdrawTarget.set(row)"
+                      class="btn btn-sm btn-soft"
+                      (click)="editingRow.set(row)"
                     >
-                      Withdraw
+                      <i class="bi bi-sliders2" aria-hidden="true"></i> Update
                     </button>
-                  }
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    (click)="deleteTarget.set(row)"
-                  >
-                    Delete
-                  </button>
+                    @if (row.status !== 'Withdrawn') {
+                      <button
+                        type="button"
+                        class="icon-action-btn warn"
+                        title="Withdraw enrolment"
+                        aria-label="Withdraw enrolment"
+                        (click)="withdrawTarget.set(row)"
+                      >
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="icon-action-btn danger"
+                      title="Delete record"
+                      aria-label="Delete enrolment record"
+                      (click)="deleteTarget.set(row)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -191,6 +210,14 @@ export class EnrolmentList implements OnInit {
   readonly withdrawTarget = signal<Enrolment | null>(null);
   readonly deleteTarget = signal<Enrolment | null>(null);
   readonly busy = signal(false);
+
+  readonly statusOptions = [
+    { label: 'All', value: '' },
+    { label: 'Enrolled', value: 'Enrolled' },
+    { label: 'Waitlisted', value: 'Waitlisted' },
+    { label: 'Completed', value: 'Completed' },
+    { label: 'Withdrawn', value: 'Withdrawn' },
+  ];
 
   readonly filteredEnrolments = computed(() => {
     const q = this.search().trim().toLowerCase();

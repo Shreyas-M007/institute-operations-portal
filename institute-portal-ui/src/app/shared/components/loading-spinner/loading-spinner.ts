@@ -4,27 +4,54 @@ import { Component, input } from '@angular/core';
   selector: 'app-loading-spinner',
   standalone: true,
   template: `
-    <div class="loading-wrap" role="status" aria-live="polite">
-      <div class="spinner-border text-secondary spinner-sm" aria-hidden="true"></div>
-      <span>{{ label() }}</span>
+    <div class="skeleton-wrap" role="status" aria-busy="true" [attr.aria-label]="label()">
+      <div class="skeleton-row">
+        <div class="skeleton-bar w-25"></div>
+        <div class="skeleton-bar w-50"></div>
+        <div class="skeleton-bar w-25"></div>
+      </div>
+      <div class="skeleton-row">
+        <div class="skeleton-bar w-25"></div>
+        <div class="skeleton-bar w-75"></div>
+      </div>
+      <div class="skeleton-row">
+        <div class="skeleton-bar w-50"></div>
+        <div class="skeleton-bar w-25"></div>
+      </div>
+      <span class="visually-hidden">{{ label() }}</span>
     </div>
   `,
   styles: [
     `
-      .loading-wrap {
+      .skeleton-wrap {
+        padding: 1.35rem;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.65rem;
-        padding: 2.5rem 1rem;
-        color: var(--text-secondary);
-        font-size: 0.92rem;
-        font-weight: 500;
+        flex-direction: column;
+        gap: 0.85rem;
       }
-      .spinner-sm {
-        width: 1.25rem;
-        height: 1.25rem;
-        border-width: 0.16em;
+      .skeleton-row {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .skeleton-bar {
+        height: 16px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #f0eee8 25%, #e7e4dc 50%, #f0eee8 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.2s infinite linear;
+      }
+      @keyframes shimmer {
+        from {
+          background-position: 200% 0;
+        }
+        to {
+          background-position: -200% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skeleton-bar {
+          animation: none;
+        }
       }
     `,
   ],

@@ -15,18 +15,20 @@ import { Component, input } from '@angular/core';
         display: inline-flex;
         align-items: center;
         gap: 0.38rem;
-        padding: 0.22rem 0.6rem;
+        padding: 0.22rem 0.62rem;
         border-radius: 999px;
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         font-weight: 600;
         border: 1px solid transparent;
         white-space: nowrap;
+        line-height: 1.25;
       }
       .status-dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background-color: currentColor;
+        flex-shrink: 0;
       }
       .pill-green {
         background: var(--status-green-bg);
@@ -69,18 +71,10 @@ export class StatusBadge {
 
   badgeClass(): string {
     const key = this.displayLabel().toLowerCase();
-    if (key === 'enrolled' || key === 'active' || key === 'running') {
-      return 'pill-green';
-    }
-    if (key === 'waitlisted' || key === 'scheduled') {
-      return 'pill-amber';
-    }
-    if (key === 'completed' || key === 'online' || key === 'hybrid') {
-      return 'pill-blue';
-    }
-    if (key === 'withdrawn') {
-      return 'pill-red';
-    }
+    if (key === 'enrolled' || key === 'active' || key === 'running') return 'pill-green';
+    if (key === 'waitlisted' || key === 'scheduled') return 'pill-amber';
+    if (key === 'completed' || key === 'online' || key === 'hybrid') return 'pill-blue';
+    if (key === 'withdrawn') return 'pill-red';
     return 'pill-slate';
   }
 }

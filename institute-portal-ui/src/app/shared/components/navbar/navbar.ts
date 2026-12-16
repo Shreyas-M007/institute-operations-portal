@@ -1,10 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-interface NavItem {
-  label: string;
-  route: string;
-  exact?: boolean;
+interface NavGroup {
+  heading: string;
+  items: { label: string; route: string; icon: string }[];
 }
 
 @Component({
@@ -13,20 +12,25 @@ interface NavItem {
   imports: [RouterLink, RouterLinkActive],
   template: `
     <header class="mobile-topbar d-lg-none">
-      <button
-        type="button"
-        class="menu-toggle"
-        [attr.aria-expanded]="mobileOpen()"
-        aria-controls="portal-sidebar"
-        aria-label="Toggle navigation menu"
-        (click)="mobileOpen.set(!mobileOpen())"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
-        </svg>
-      </button>
-      <a routerLink="/dashboard" class="mobile-brand">Institute Ops Portal</a>
-      <a routerLink="/enrolments/new" class="btn btn-sm btn-brand">+ Enrol</a>
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="menu-toggle"
+          [attr.aria-expanded]="mobileOpen()"
+          aria-controls="portal-sidebar"
+          aria-label="Toggle navigation menu"
+          (click)="mobileOpen.set(!mobileOpen())"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <a routerLink="/dashboard" class="mobile-brand">
+          <span class="brand-mark-sm">IOP</span>
+          <span>Institute Portal</span>
+        </a>
+      </div>
+      <a routerLink="/enrolments/new" class="btn btn-sm btn-brand">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Enrol
+      </a>
     </header>
 
     @if (mobileOpen()) {
@@ -34,26 +38,33 @@ interface NavItem {
     }
 
     <aside id="portal-sidebar" class="sidebar" [class.open]="mobileOpen()" aria-label="Primary navigation">
-      <div class="sidebar-brand">
-        <div class="brand-badge">IOP</div>
+      <a routerLink="/dashboard" class="sidebar-brand" (click)="mobileOpen.set(false)">
+        <div class="brand-badge">
+          <span>IOP</span>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </div>
         <div>
           <div class="brand-title">Institute Portal</div>
-          <div class="brand-sub">Training Operations</div>
+          <div class="brand-sub">Academic Operations</div>
         </div>
-      </div>
+      </a>
 
       <nav class="sidebar-nav">
-        <div class="nav-section-label">Operations</div>
-        @for (item of navItems; track item.route) {
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: !!item.exact }"
-            class="nav-link-item"
-            (click)="mobileOpen.set(false)"
-          >
-            <span>{{ item.label }}</span>
-          </a>
+        @for (group of navGroups; track group.heading) {
+          <div class="nav-group">
+            <div class="nav-section-label">{{ group.heading }}</div>
+            @for (item of group.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                class="nav-link-item"
+                (click)="mobileOpen.set(false)"
+              >
+                <i [class]="'bi ' + item.icon + ' nav-icon'" aria-hidden="true"></i>
+                <span>{{ item.label }}</span>
+              </a>
+            }
+          </div>
         }
       </nav>
 
@@ -63,14 +74,14 @@ interface NavItem {
           class="btn btn-brand w-100"
           (click)="mobileOpen.set(false)"
         >
-          + Enrol Student
+          <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
         </a>
         <a
           routerLink="/batches/new"
-          class="btn btn-outline-light btn-sm w-100 mt-2"
+          class="btn btn-soft btn-sm w-100 mt-2"
           (click)="mobileOpen.set(false)"
         >
-          + Schedule Batch
+          <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
         </a>
       </div>
     </aside>
@@ -82,37 +93,52 @@ interface NavItem {
         top: 0;
         left: 0;
         right: 0;
-        height: 58px;
-        background: var(--bg-sidebar);
-        color: #ffffff;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        color: var(--ink-primary);
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 1rem;
         z-index: 1030;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid var(--border-default);
       }
       .menu-toggle {
-        background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-        border-radius: 6px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        color: var(--ink-primary);
+        border-radius: 8px;
         width: 38px;
         height: 38px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        font-size: 1.2rem;
       }
       .mobile-brand {
-        color: #ffffff;
+        color: var(--ink-primary);
         text-decoration: none;
         font-weight: 700;
-        font-size: 0.98rem;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .brand-mark-sm {
+        background: var(--ink-primary);
+        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 0.22rem 0.45rem;
+        border-radius: 6px;
+        letter-spacing: 0.03em;
       }
       .sidebar-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.5);
+        background: rgba(17, 19, 21, 0.45);
+        backdrop-filter: blur(2px);
         z-index: 1035;
       }
       .sidebar {
@@ -121,8 +147,8 @@ interface NavItem {
         left: 0;
         bottom: 0;
         width: 256px;
-        background: var(--bg-sidebar);
-        color: #e2e8f0;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-default);
         display: flex;
         flex-direction: column;
         padding: 1.25rem 0.9rem;
@@ -141,71 +167,98 @@ interface NavItem {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.25rem 0.5rem 1.25rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 0.25rem 0.5rem 1.15rem;
+        border-bottom: 1px solid var(--border-default);
+        text-decoration: none;
       }
       .brand-badge {
-        width: 36px;
-        height: 36px;
-        border-radius: 9px;
-        background: var(--accent-primary);
+        position: relative;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--ink-primary);
         color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         letter-spacing: 0.03em;
       }
+      .brand-dot {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid #ffffff;
+      }
       .brand-title {
-        font-weight: 700;
-        color: #ffffff;
-        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--ink-primary);
+        font-size: 0.96rem;
+        letter-spacing: -0.02em;
         line-height: 1.2;
       }
       .brand-sub {
-        font-size: 0.75rem;
-        color: #94a3b8;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
       }
       .sidebar-nav {
         flex: 1;
         padding: 1rem 0;
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: 1.1rem;
+        overflow-y: auto;
+      }
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
       }
       .nav-section-label {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #64748b;
+        color: var(--ink-muted);
         font-weight: 700;
-        padding: 0.25rem 0.75rem 0.45rem;
+        padding: 0 0.7rem 0.3rem;
       }
       .nav-link-item {
         display: flex;
         align-items: center;
-        padding: 0.62rem 0.85rem;
-        border-radius: 8px;
-        color: #cbd5e1;
+        gap: 0.65rem;
+        padding: 0.56rem 0.75rem;
+        border-radius: 9px;
+        color: var(--ink-secondary);
         text-decoration: none;
         font-weight: 500;
-        font-size: 0.92rem;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        font-size: 0.89rem;
+        transition: background-color 0.14s ease, color 0.14s ease;
+      }
+      .nav-icon {
+        font-size: 0.98rem;
+        opacity: 0.8;
       }
       .nav-link-item:hover {
-        background: var(--bg-sidebar-hover);
-        color: #ffffff;
+        background: var(--bg-hover);
+        color: var(--ink-primary);
       }
       .nav-link-item.active {
-        background: rgba(15, 118, 110, 0.22);
-        color: #5eead4;
-        font-weight: 600;
-        box-shadow: inset 3px 0 0 #14b8a6;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .nav-link-item.active .nav-icon {
+        opacity: 1;
+        color: var(--accent);
       }
       .sidebar-footer {
         padding-top: 1rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid var(--border-default);
       }
     `,
   ],
@@ -213,12 +266,25 @@ interface NavItem {
 export class Navbar {
   readonly mobileOpen = signal(false);
 
-  readonly navItems: NavItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
-    { label: 'Courses', route: '/courses' },
-    { label: 'Trainers', route: '/trainers' },
-    { label: 'Students', route: '/students' },
-    { label: 'Batches', route: '/batches' },
-    { label: 'Enrolments', route: '/enrolments' },
+  readonly navGroups: NavGroup[] = [
+    {
+      heading: 'Overview',
+      items: [{ label: 'Dashboard', route: '/dashboard', icon: 'bi-grid-1x2' }],
+    },
+    {
+      heading: 'Masters',
+      items: [
+        { label: 'Courses', route: '/courses', icon: 'bi-journal-code' },
+        { label: 'Trainers', route: '/trainers', icon: 'bi-person-workspace' },
+        { label: 'Students', route: '/students', icon: 'bi-mortarboard' },
+      ],
+    },
+    {
+      heading: 'Operations',
+      items: [
+        { label: 'Batches', route: '/batches', icon: 'bi-calendar3' },
+        { label: 'Enrolments', route: '/enrolments', icon: 'bi-person-check' },
+      ],
+    },
   ];
 }
