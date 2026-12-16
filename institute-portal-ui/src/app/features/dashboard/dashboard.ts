@@ -13,8 +13,9 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
   standalone: true,
   imports: [CommonModule, RouterLink, StatusBadge, AlertBanner, LoadingSpinner],
   template: `
-    <div class="page-header">
+    <div class="page-header dashboard-hero">
       <div>
+        <span class="dashboard-eyebrow"><i class="bi bi-activity" aria-hidden="true"></i> OVERVIEW &amp; PERFORMANCE</span>
         <h1 class="page-title">Institute Operations</h1>
         <p class="page-subtitle">Real-time cohort capacity, trainer allocation, and student enrolment metrics.</p>
       </div>
