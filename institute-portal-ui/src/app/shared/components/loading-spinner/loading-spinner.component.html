@@ -1,0 +1,19 @@
+<div class="skeleton-wrap" role="status" aria-busy="true" [attr.aria-label]="label()">
+  <div class="skeleton-row">
+    <div class="skeleton-bar w-25"></div>
+    <div class="skeleton-bar w-50"></div>
+    <div class="skeleton-bar w-25"></div>
+  </div>
+  <div class="skeleton-row">
+    <div class="skeleton-bar w-25"></div>
+    <div class="skeleton-bar w-75"></div>
+  </div>
+  <div class="skeleton-row">
+    <div class="skeleton-bar w-50"></div>
+    <div class="skeleton-bar w-25"></div>
+  </div>
+  <div class="skeleton-caption">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    <span>{{ label() }}</span>
+  </div>
+</div>

@@ -1,0 +1,245 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Trainer Directory</h1>
+    <p class="page-subtitle">Manage faculty profiles, technical expertise, and batch allocations.</p>
+  </div>
+  <a routerLink="/trainers/new" class="btn btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> New Trainer
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
+<app-alert-banner type="success" [message]="successMessage()" (dismissed)="successMessage.set(null)" />
+
+@if (!loading()) {
+  <div class="stat-strip">
+    <div class="stat-mini accent-indigo">
+      <div>
+        <div class="stat-mini-label">Listed Trainers</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().total }}</div>
+      </div>
+      <span class="stat-mini-icon blue"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-green">
+      <div>
+        <div class="stat-mini-label">Available Faculty</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().active }}</div>
+      </div>
+      <span class="stat-mini-icon green"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-purple">
+      <div>
+        <div class="stat-mini-label">Assigned Batches</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().batches }}</div>
+      </div>
+      <span class="stat-mini-icon purple"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+    </div>
+  </div>
+}
+
+<app-data-table
+  [search]="search()"
+  searchPlaceholder="Search by name, code, email, or expertise..."
+  [empty]="trainers().length === 0"
+  [loading]="loading()"
+  emptyTitle="No trainers found"
+  emptyMessage="Register a trainer or adjust your search filter."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="d-flex flex-wrap align-items-center gap-2">
+    <div class="filter-tabs" role="tablist" aria-label="Filter trainers by status">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'all'"
+        (click)="onFilterChange('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'true'"
+        (click)="onFilterChange('true')"
+      >
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'false'"
+        (click)="onFilterChange('false')"
+      >
+        Inactive
+      </button>
+    </div>
+
+    <div class="filter-tabs" role="group" aria-label="Switch trainer layout">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'table'"
+        title="List view"
+        aria-label="List view"
+        (click)="viewMode.set('table')"
+      >
+        <i class="bi bi-list-ul" aria-hidden="true"></i> List
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'grid'"
+        title="Grid view"
+        aria-label="Grid view"
+        (click)="viewMode.set('grid')"
+      >
+        <i class="bi bi-grid" aria-hidden="true"></i> Grid
+      </button>
+    </div>
+  </div>
+
+  <a empty-action routerLink="/trainers/new" class="btn btn-sm btn-brand">Add Trainer</a>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading trainers..." />
+  } @else if (viewMode() === 'grid') {
+    <div class="entity-grid">
+      @for (trainer of trainers(); track trainer.trainerId) {
+        <div class="entity-card">
+          <div class="entity-card-orb" aria-hidden="true"></div>
+          <div class="text-center">
+            <div class="entity-avatar teal">{{ initials(trainer.fullName) }}</div>
+            <a [routerLink]="['/trainers', trainer.trainerId]" class="row-title-link d-block fs-6">
+              {{ trainer.fullName }}
+            </a>
+            <div class="small text-muted mb-2">{{ trainer.expertise }}</div>
+            <span class="mono-code">{{ trainer.trainerCode }}</span>
+          </div>
+
+          <div class="entity-mini-grid">
+            <div class="entity-mini-box">
+              <div class="entity-mini-box-label">Batches</div>
+              <div class="entity-mini-box-val tabular-nums">{{ trainer.batchCount }}</div>
+            </div>
+            <div class="entity-mini-box">
+              <div class="entity-mini-box-label">Status</div>
+              <div class="mt-1"><app-status-badge [status]="trainer.active" /></div>
+            </div>
+          </div>
+
+          <div class="small text-muted mb-3">
+            <div class="text-truncate"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ trainer.email }}</div>
+            <div><i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ trainer.phone }}</div>
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-2 border-top">
+            <a [routerLink]="['/trainers', trainer.trainerId]" class="btn btn-sm btn-soft flex-fill">
+              <i class="bi bi-eye" aria-hidden="true"></i> Profile
+            </a>
+            <a
+              [routerLink]="['/trainers', trainer.trainerId, 'edit']"
+              class="icon-action-btn"
+              title="Edit trainer"
+              aria-label="Edit trainer"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete trainer"
+              aria-label="Delete trainer"
+              (click)="promptDelete(trainer)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <table class="table portal-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Trainer &amp; Contact</th>
+          <th>Expertise</th>
+          <th class="text-center">Batches</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (trainer of trainers(); track trainer.trainerId) {
+          <tr>
+            <td><span class="mono-code">{{ trainer.trainerCode }}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar-badge teal" aria-hidden="true">{{ initials(trainer.fullName) }}</span>
+                <div>
+                  <a [routerLink]="['/trainers', trainer.trainerId]" class="row-title-link d-block">
+                    {{ trainer.fullName }}
+                  </a>
+                  <small class="text-muted">{{ trainer.email }} · {{ trainer.phone }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ trainer.expertise }}</td>
+            <td class="text-center tabular-nums">
+              <span class="count-pill">{{ trainer.batchCount }}</span>
+            </td>
+            <td><app-status-badge [status]="trainer.active" /></td>
+            <td class="text-end text-nowrap">
+              <div class="row-action-group">
+                <a
+                  [routerLink]="['/trainers', trainer.trainerId]"
+                  class="icon-action-btn"
+                  title="View profile"
+                  aria-label="View trainer profile"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                <a
+                  [routerLink]="['/trainers', trainer.trainerId, 'edit']"
+                  class="icon-action-btn"
+                  title="Edit trainer"
+                  aria-label="Edit trainer"
+                >
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </a>
+                <button
+                  type="button"
+                  class="icon-action-btn warn"
+                  [title]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+                  [attr.aria-label]="trainer.active ? 'Deactivate trainer' : 'Activate trainer'"
+                  (click)="toggleActive(trainer)"
+                >
+                  <i [class]="trainer.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-action-btn danger"
+                  title="Delete trainer"
+                  aria-label="Delete trainer"
+                  (click)="promptDelete(trainer)"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget()"
+  title="Delete Trainer"
+  [message]="'Delete trainer ' + (deleteTarget()?.fullName ?? '') + '? Trainers assigned to existing batches cannot be deleted and must be deactivated instead.'"
+  confirmLabel="Delete Trainer"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget.set(null)"
+/>

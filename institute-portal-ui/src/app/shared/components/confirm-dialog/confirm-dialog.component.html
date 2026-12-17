@@ -1,0 +1,51 @@
+@if (open()) {
+  <div class="modal-backdrop-custom" (click)="onBackdropClick()">
+    <div
+      class="modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-top">
+        <div class="modal-badge" [class]="variant() === 'danger' ? 'danger' : 'primary'">
+          <i
+            [class]="variant() === 'danger' ? 'bi bi-exclamation-triangle' : 'bi bi-question-circle'"
+            aria-hidden="true"
+          ></i>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close dialog"
+          [disabled]="busy()"
+          (click)="cancelled.emit()"
+        ></button>
+      </div>
+      <h2 id="confirm-dialog-title" class="modal-title-custom">{{ title() }}</h2>
+      <p class="modal-message">{{ message() }}</p>
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-soft"
+          [disabled]="busy()"
+          (click)="cancelled.emit()"
+        >
+          {{ cancelLabel() }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class]="variant() === 'danger' ? 'btn-danger' : 'btn-brand'"
+          [disabled]="busy()"
+          (click)="confirmed.emit()"
+        >
+          @if (busy()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          }
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

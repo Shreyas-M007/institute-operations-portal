@@ -1,0 +1,255 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Course Catalogue</h1>
+    <p class="page-subtitle">Manage curriculum offerings, instructional hours, fees, and availability.</p>
+  </div>
+  <a routerLink="/courses/new" class="btn btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> New Course
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
+<app-alert-banner type="success" [message]="successMessage()" (dismissed)="successMessage.set(null)" />
+
+@if (!loading()) {
+  <div class="stat-strip">
+    <div class="stat-mini accent-indigo">
+      <div>
+        <div class="stat-mini-label">Listed Courses</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().total }}</div>
+      </div>
+      <span class="stat-mini-icon blue"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-green">
+      <div>
+        <div class="stat-mini-label">Active Offerings</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().active }}</div>
+      </div>
+      <span class="stat-mini-icon green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-purple">
+      <div>
+        <div class="stat-mini-label">Scheduled Cohorts</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().batches }}</div>
+      </div>
+      <span class="stat-mini-icon purple"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+    </div>
+  </div>
+}
+
+<app-data-table
+  [search]="search()"
+  searchPlaceholder="Search by code, title, or category..."
+  [empty]="filteredCourses().length === 0"
+  [loading]="loading()"
+  emptyTitle="No courses found"
+  emptyMessage="Create a course or adjust your filter criteria."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="d-flex flex-wrap align-items-center gap-2">
+    <label for="course-category-filter" class="visually-hidden">Filter by category</label>
+    <select
+      id="course-category-filter"
+      class="form-select form-select-sm"
+      style="width: auto; max-width: 210px;"
+      [ngModel]="categoryFilter()"
+      (ngModelChange)="categoryFilter.set($event)"
+    >
+      <option value="">All Categories</option>
+      @for (cat of categories(); track cat) {
+        <option [value]="cat">{{ cat }}</option>
+      }
+    </select>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter courses by status">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'all'"
+        (click)="onFilterChange('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'true'"
+        (click)="onFilterChange('true')"
+      >
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter() === 'false'"
+        (click)="onFilterChange('false')"
+      >
+        Inactive
+      </button>
+    </div>
+
+    <div class="filter-tabs" role="group" aria-label="Switch course layout">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'table'"
+        title="List view"
+        aria-label="List view"
+        (click)="viewMode.set('table')"
+      >
+        <i class="bi bi-list-ul" aria-hidden="true"></i> List
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'grid'"
+        title="Grid view"
+        aria-label="Grid view"
+        (click)="viewMode.set('grid')"
+      >
+        <i class="bi bi-grid" aria-hidden="true"></i> Grid
+      </button>
+    </div>
+  </div>
+
+  <a empty-action routerLink="/courses/new" class="btn btn-sm btn-brand">Add Course</a>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading courses..." />
+  } @else if (viewMode() === 'grid') {
+    <div class="entity-grid">
+      @for (course of filteredCourses(); track course.courseId) {
+        <div class="entity-card">
+          <div class="entity-card-orb" aria-hidden="true"></div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="mono-code">{{ course.courseCode }}</span>
+            <app-status-badge [status]="course.active" />
+          </div>
+          <a [routerLink]="['/courses', course.courseId]" class="row-title-link d-block fs-6 mb-1">
+            {{ course.title }}
+          </a>
+          <div class="small text-muted mb-2">{{ course.category }}</div>
+
+          <div class="entity-mini-grid">
+            <div class="entity-mini-box">
+              <div class="entity-mini-box-label">Duration</div>
+              <div class="entity-mini-box-val tabular-nums">{{ course.durationHours }} hrs</div>
+            </div>
+            <div class="entity-mini-box">
+              <div class="entity-mini-box-label">Fee</div>
+              <div class="entity-mini-box-val tabular-nums">{{ course.fee | number: '1.0-0' }}</div>
+            </div>
+          </div>
+
+          <div class="small text-muted mb-3">
+            <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ course.batchCount }} scheduled batch(es)
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-2 border-top">
+            <a [routerLink]="['/courses', course.courseId]" class="btn btn-sm btn-soft flex-fill">
+              <i class="bi bi-eye" aria-hidden="true"></i> View
+            </a>
+            <a
+              [routerLink]="['/courses', course.courseId, 'edit']"
+              class="icon-action-btn"
+              title="Edit course"
+              aria-label="Edit course"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete course"
+              aria-label="Delete course"
+              (click)="promptDelete(course)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <table class="table portal-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title &amp; Category</th>
+          <th class="text-end">Duration</th>
+          <th class="text-end">Fee</th>
+          <th class="text-center">Batches</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (course of filteredCourses(); track course.courseId) {
+          <tr>
+            <td><span class="mono-code">{{ course.courseCode }}</span></td>
+            <td>
+              <a [routerLink]="['/courses', course.courseId]" class="row-title-link d-block">
+                {{ course.title }}
+              </a>
+              <span class="category-chip">{{ course.category }}</span>
+            </td>
+            <td class="text-end tabular-nums">{{ course.durationHours }} hrs</td>
+            <td class="text-end tabular-nums fw-semibold">{{ course.fee | number: '1.2-2' }}</td>
+            <td class="text-center tabular-nums">
+              <span class="count-pill">{{ course.batchCount }}</span>
+            </td>
+            <td><app-status-badge [status]="course.active" /></td>
+            <td class="text-end text-nowrap">
+              <div class="row-action-group">
+                <a
+                  [routerLink]="['/courses', course.courseId]"
+                  class="icon-action-btn"
+                  title="View details"
+                  aria-label="View course details"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                <a
+                  [routerLink]="['/courses', course.courseId, 'edit']"
+                  class="icon-action-btn"
+                  title="Edit course"
+                  aria-label="Edit course"
+                >
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </a>
+                <button
+                  type="button"
+                  class="icon-action-btn warn"
+                  [title]="course.active ? 'Deactivate course' : 'Activate course'"
+                  [attr.aria-label]="course.active ? 'Deactivate course' : 'Activate course'"
+                  (click)="toggleActive(course)"
+                >
+                  <i [class]="course.active ? 'bi bi-pause-circle' : 'bi bi-play-circle'" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-action-btn danger"
+                  title="Delete course"
+                  aria-label="Delete course"
+                  (click)="promptDelete(course)"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget()"
+  title="Delete Course"
+  [message]="'Delete course ' + (deleteTarget()?.courseCode ?? '') + '? Courses referenced by batches cannot be hard-deleted and should be deactivated instead.'"
+  confirmLabel="Delete Course"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget.set(null)"
+/>

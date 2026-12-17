@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light" data-portal-theme="coreui-light" data-density="comfortable">
 <head>
   <meta charset="utf-8">
   <title>Institute Operations Portal</title>
@@ -9,6 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('iop_theme') || 'coreui-light';
+        var density = localStorage.getItem('iop_density') || 'comfortable';
+        var bsTheme = theme === 'coreui-dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-portal-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', bsTheme);
+        document.documentElement.setAttribute('data-density', density);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

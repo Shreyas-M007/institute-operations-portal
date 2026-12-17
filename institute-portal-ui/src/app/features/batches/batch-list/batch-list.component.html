@@ -1,0 +1,263 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Training Batches</h1>
+    <p class="page-subtitle">Schedule cohorts, allocate trainers, and track live seat capacity.</p>
+  </div>
+  <a routerLink="/batches/new" class="btn btn-brand">
+    <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage()" (dismissed)="errorMessage.set(null)" />
+<app-alert-banner type="success" [message]="successMessage()" (dismissed)="successMessage.set(null)" />
+
+@if (!loading()) {
+  <div class="stat-strip">
+    <div class="stat-mini accent-indigo">
+      <div>
+        <div class="stat-mini-label">Listed Batches</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().total }}</div>
+      </div>
+      <span class="stat-mini-icon blue"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-green">
+      <div>
+        <div class="stat-mini-label">Currently Running</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().running }}</div>
+      </div>
+      <span class="stat-mini-icon green"><i class="bi bi-play-circle" aria-hidden="true"></i></span>
+    </div>
+    <div class="stat-mini accent-amber">
+      <div>
+        <div class="stat-mini-label">Available Seats</div>
+        <div class="stat-mini-value tabular-nums">{{ stats().openSeats }}</div>
+      </div>
+      <span class="stat-mini-icon amber"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+    </div>
+  </div>
+}
+
+<app-data-table
+  [search]="search()"
+  searchPlaceholder="Search by batch code, course, or trainer..."
+  [empty]="filteredBatches().length === 0"
+  [loading]="loading()"
+  emptyTitle="No batches found"
+  emptyMessage="Schedule a new training batch or clear your active filter."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="d-flex flex-wrap align-items-center gap-2">
+    <label for="batch-mode-filter" class="visually-hidden">Filter by delivery mode</label>
+    <select
+      id="batch-mode-filter"
+      class="form-select form-select-sm"
+      style="width: auto;"
+      [ngModel]="modeFilter()"
+      (ngModelChange)="modeFilter.set($event)"
+    >
+      <option value="">All Modes</option>
+      <option value="Classroom">Classroom</option>
+      <option value="Online">Online</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter batches by status">
+      @for (opt of statusOptions; track opt.value) {
+        <button
+          type="button"
+          class="filter-tab-btn"
+          [class.active]="statusFilter() === opt.value"
+          (click)="onStatusChange(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
+    <div class="filter-tabs" role="group" aria-label="Switch batch layout">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'table'"
+        title="List view"
+        aria-label="List view"
+        (click)="viewMode.set('table')"
+      >
+        <i class="bi bi-list-ul" aria-hidden="true"></i> List
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="viewMode() === 'grid'"
+        title="Grid view"
+        aria-label="Grid view"
+        (click)="viewMode.set('grid')"
+      >
+        <i class="bi bi-grid" aria-hidden="true"></i> Grid
+      </button>
+    </div>
+  </div>
+
+  <a empty-action routerLink="/batches/new" class="btn btn-sm btn-brand">Schedule Batch</a>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading batches..." />
+  } @else if (viewMode() === 'grid') {
+    <div class="entity-grid">
+      @for (batch of filteredBatches(); track batch.batchId) {
+        <div class="entity-card">
+          <div class="entity-card-orb" aria-hidden="true"></div>
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <a [routerLink]="['/batches', batch.batchId]" class="text-decoration-none">
+              <span class="mono-code">{{ batch.batchCode }}</span>
+            </a>
+            <div class="d-flex gap-1">
+              <app-status-badge [status]="batch.mode" />
+              <app-status-badge [status]="batch.status" />
+            </div>
+          </div>
+          <a [routerLink]="['/courses', batch.courseId]" class="row-title-link d-block fs-6 mb-1">
+            {{ batch.courseTitle }}
+          </a>
+          <div class="small text-muted mb-3">
+            <div><i class="bi bi-person-workspace me-1" aria-hidden="true"></i>{{ batch.trainerName }}</div>
+            <div class="tabular-nums"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ batch.startDate }} &rarr; {{ batch.endDate }}</div>
+          </div>
+
+          <div class="d-flex justify-content-between small tabular-nums mb-1">
+            <span class="fw-semibold">{{ batch.enrolledCount }}/{{ batch.capacity }} seats</span>
+            <span [class]="batch.remainingSeats === 0 ? 'text-danger fw-bold' : 'text-muted'">
+              {{ batch.remainingSeats === 0 ? 'Full' : batch.remainingSeats + ' left' }}
+            </span>
+          </div>
+          <div class="meter-track mb-3">
+            <div
+              class="meter-fill"
+              [class.full]="batch.remainingSeats === 0"
+              [class.warn]="batch.remainingSeats > 0 && utilization(batch.enrolledCount, batch.capacity) >= 75"
+              [style.width.%]="utilization(batch.enrolledCount, batch.capacity)"
+            ></div>
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-2 border-top">
+            <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft flex-fill">
+              <i class="bi bi-people" aria-hidden="true"></i> Roster
+            </a>
+            <a
+              [routerLink]="['/batches', batch.batchId, 'edit']"
+              class="icon-action-btn"
+              title="Edit batch"
+              aria-label="Edit batch"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete batch"
+              aria-label="Delete batch"
+              (click)="promptDelete(batch)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <table class="table portal-table">
+      <thead>
+        <tr>
+          <th>Batch Code</th>
+          <th>Course</th>
+          <th>Trainer</th>
+          <th>Dates</th>
+          <th>Mode</th>
+          <th>Seat Capacity</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (batch of filteredBatches(); track batch.batchId) {
+          <tr>
+            <td>
+              <a [routerLink]="['/batches', batch.batchId]" class="text-decoration-none">
+                <span class="mono-code">{{ batch.batchCode }}</span>
+              </a>
+            </td>
+            <td>
+              <a [routerLink]="['/courses', batch.courseId]" class="row-title-link d-block">{{ batch.courseTitle }}</a>
+              <small class="text-muted">{{ batch.courseCode }}</small>
+            </td>
+            <td>{{ batch.trainerName }}</td>
+            <td class="small tabular-nums text-nowrap text-muted">{{ batch.startDate }} &rarr; {{ batch.endDate }}</td>
+            <td><app-status-badge [status]="batch.mode" /></td>
+            <td style="min-width: 175px;">
+              <div class="d-flex justify-content-between small tabular-nums mb-1">
+                <span class="fw-semibold">{{ batch.enrolledCount }}/{{ batch.capacity }}</span>
+                <span [class]="batch.remainingSeats === 0 ? 'text-danger fw-semibold' : 'text-muted'">
+                  {{ batch.remainingSeats === 0 ? 'Full' : batch.remainingSeats + ' left' }}
+                </span>
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill"
+                  [class.full]="batch.remainingSeats === 0"
+                  [class.warn]="batch.remainingSeats > 0 && utilization(batch.enrolledCount, batch.capacity) >= 75"
+                  [style.width.%]="utilization(batch.enrolledCount, batch.capacity)"
+                ></div>
+              </div>
+            </td>
+            <td><app-status-badge [status]="batch.status" /></td>
+            <td class="text-end text-nowrap">
+              <div class="row-action-group">
+                <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft">
+                  <i class="bi bi-people" aria-hidden="true"></i> Roster
+                </a>
+                <a
+                  [routerLink]="['/batches', batch.batchId, 'edit']"
+                  class="icon-action-btn"
+                  title="Edit batch"
+                  aria-label="Edit batch"
+                >
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </a>
+                @if (batch.status !== 'Cancelled') {
+                  <button
+                    type="button"
+                    class="icon-action-btn warn"
+                    title="Cancel batch"
+                    aria-label="Cancel batch"
+                    (click)="cancelBatch(batch)"
+                  >
+                    <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="icon-action-btn danger"
+                  title="Delete batch"
+                  aria-label="Delete batch"
+                  (click)="promptDelete(batch)"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget()"
+  title="Delete Batch"
+  [message]="'Delete batch ' + (deleteTarget()?.batchCode ?? '') + '? Batches with existing enrolments cannot be hard-deleted and must be Cancelled instead.'"
+  confirmLabel="Delete Batch"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget.set(null)"
+/>

@@ -1,0 +1,63 @@
+@if (mobileOpen()) {
+  <div class="sidebar-backdrop d-lg-none" (click)="closed.emit()"></div>
+}
+
+<aside
+  id="portal-sidebar"
+  class="cui-sidebar border-end"
+  [class.open]="mobileOpen()"
+  [class.desktop-hidden]="desktopHidden()"
+  [class.narrow]="narrow()"
+  aria-label="Primary navigation"
+>
+  <div class="cui-sidebar-header border-bottom">
+    <a routerLink="/dashboard" class="cui-brand" (click)="closed.emit()">
+      <span class="cui-brand-mark">
+        <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+      </span>
+      @if (!narrow()) {
+        <span class="cui-brand-copy">
+          <span class="cui-brand-title">Institute</span>
+          <span class="cui-brand-badge">PORTAL</span>
+        </span>
+      }
+    </a>
+  </div>
+
+  <nav class="cui-sidebar-nav">
+    @for (group of navGroups; track group.heading) {
+      @if (!narrow()) {
+        <div class="cui-nav-title">{{ group.heading }}</div>
+      }
+      @for (item of group.items; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          class="cui-nav-link"
+          [title]="narrow() ? item.label : ''"
+          (click)="closed.emit()"
+        >
+          <i [class]="'bi ' + item.icon + ' cui-nav-icon'" aria-hidden="true"></i>
+          @if (!narrow()) {
+            <span class="flex-fill">{{ item.label }}</span>
+            @if (item.route === '/batches' && runningCount() !== null) {
+              <span class="cui-nav-pill tabular-nums">{{ runningCount() }}</span>
+            }
+          }
+        </a>
+      }
+    }
+  </nav>
+
+  <button
+    type="button"
+    class="cui-sidebar-footer border-top d-none d-lg-flex"
+    [attr.aria-label]="narrow() ? 'Expand sidebar' : 'Collapse sidebar to icons'"
+    (click)="toggleNarrow.emit()"
+  >
+    <i [class]="narrow() ? 'bi bi-chevron-double-right' : 'bi bi-chevron-double-left'" aria-hidden="true"></i>
+    @if (!narrow()) {
+      <span class="small fw-semibold ms-2">Compact Sidebar</span>
+    }
+  </button>
+</aside>

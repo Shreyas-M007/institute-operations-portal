@@ -1,0 +1,13 @@
+.editor-panel {
+  max-width: 490px;
+}
+
+.att-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+}

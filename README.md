@@ -106,13 +106,13 @@ erDiagram
 │       │   ├── application.properties            # Uses env vars (no hardcoded secrets)
 │       │   └── schema-and-data.sql               # MySQL 8.x InnoDB DDL + sample seed rows
 │       └── test/java/com/institute/portal/       # End-to-end integration tests (TC-01..TC-08)
-├── institute-portal-ui/                          # Angular 22 SPA (Router, Reactive Forms, HttpClient, Bootstrap 5)
+├── institute-portal-ui/                          # Angular 17 SPA (Router, Reactive Forms, HttpClient, Bootstrap 5)
 │   ├── package.json
 │   └── src/app/
 │       ├── core/models/                          # TypeScript interfaces & API error parser
 │       ├── core/services/                        # HttpClient services for all resources
-│       ├── shared/components/                    # navbar, status-badge, alert-banner, confirm-dialog, data-table, loading-spinner
-│       └── features/                             # dashboard, courses, trainers, students, batches, enrolments
+│       ├── shared/components/                    # Each component in its own folder (navbar, status-badge, alert-banner, confirm-dialog, data-table, loading-spinner)
+│       └── features/                             # Feature modules with component-wise folders (dashboard, courses/*, trainers/*, students/*, batches/*, enrolments/*)
 └── Institute_Operations_Portal.postman_collection.json
 ```
 

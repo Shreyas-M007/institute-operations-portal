@@ -1,0 +1,88 @@
+<div
+  class="cui-shell"
+  [class.sidebar-narrow]="sidebarNarrow() && !desktopHidden()"
+  [class.sidebar-hidden]="desktopHidden()"
+>
+  <app-navbar
+    [mobileOpen]="mobileOpen()"
+    [desktopHidden]="desktopHidden()"
+    [narrow]="sidebarNarrow()"
+    (toggleNarrow)="sidebarNarrow.set(!sidebarNarrow())"
+    (closed)="mobileOpen.set(false)"
+  />
+
+  <div class="cui-wrapper">
+    <header class="cui-header">
+      <div class="cui-header-row border-bottom">
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="cui-toggler"
+            [attr.aria-expanded]="isDesktop() ? !desktopHidden() : mobileOpen()"
+            aria-controls="portal-sidebar"
+            aria-label="Toggle sidebar navigation"
+            (click)="toggleSidebar()"
+          >
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+
+          <nav class="cui-header-nav d-none d-md-flex" aria-label="Quick sections">
+            <a routerLink="/dashboard" routerLinkActive="active" class="cui-header-link">Dashboard</a>
+            <a routerLink="/courses" routerLinkActive="active" class="cui-header-link">Courses</a>
+            <a routerLink="/batches" routerLinkActive="active" class="cui-header-link">Batches</a>
+            <a routerLink="/enrolments" routerLinkActive="active" class="cui-header-link">Enrolments</a>
+          </nav>
+        </div>
+
+        <div class="cui-header-actions">
+          <button
+            type="button"
+            class="cui-icon-btn"
+            [title]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            [attr.aria-label]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            (click)="themeService.toggleDark()"
+          >
+            <i [class]="themeService.isDark() ? 'bi bi-sun' : 'bi bi-moon-stars'" aria-hidden="true"></i>
+          </button>
+
+          <app-theme-switcher />
+
+          <div class="vr d-none d-sm-block mx-1 opacity-25"></div>
+
+          <a routerLink="/enrolments/new" class="btn btn-sm btn-brand">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Enrol Student</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="cui-breadcrumb-bar">
+        <nav aria-label="Breadcrumb">
+          <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a routerLink="/dashboard">Home</a></li>
+            @if (context().section !== 'Home') {
+              <li class="breadcrumb-item text-muted">{{ context().section }}</li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">{{ context().title }}</li>
+          </ol>
+        </nav>
+      </div>
+    </header>
+
+    <main class="cui-body">
+      <div class="portal-container">
+        <router-outlet />
+      </div>
+    </main>
+
+    <footer class="cui-footer">
+      <div>
+        <strong>Institute Operations Portal</strong>
+        <span class="text-muted ms-1">&copy; 2026</span>
+      </div>
+      <div class="text-muted small">
+        Classroom Training &amp; Enrolment Management
+      </div>
+    </footer>
+  </div>
+</div>

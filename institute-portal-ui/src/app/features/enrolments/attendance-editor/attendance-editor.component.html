@@ -1,0 +1,117 @@
+@if (enrolment(); as row) {
+  <div class="modal-backdrop-custom" (click)="closeIfNotBusy()">
+    <div
+      class="modal-panel editor-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="attendance-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h2 id="attendance-modal-title" class="h5 fw-bold mb-1">Update Enrolment &amp; Attendance</h2>
+          <div class="small text-muted">
+            <span class="mono-code me-1">{{ row.studentCode }}</span> {{ row.studentName }} · {{ row.batchCode }}
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close dialog"
+          [disabled]="saving()"
+          (click)="closed.emit()"
+        ></button>
+      </div>
+
+      <app-alert-banner
+        type="error"
+        [message]="errorMessage()"
+        [fieldErrors]="serverFieldErrors()"
+        (dismissed)="errorMessage.set(null)"
+      />
+
+      <form [formGroup]="form" (ngSubmit)="submit(row)" novalidate>
+        <div class="mb-3">
+          <label for="att-status" class="field-label">
+            Enrolment Status <span class="required-mark">*</span>
+          </label>
+          <select
+            id="att-status"
+            class="form-select"
+            formControlName="status"
+            [class.is-invalid]="invalid('status')"
+          >
+            <option value="Enrolled">Enrolled</option>
+            <option value="Waitlisted">Waitlisted</option>
+            <option value="Completed">Completed</option>
+            <option value="Withdrawn">Withdrawn</option>
+          </select>
+          @if (err('status', 'Status'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="att-pct" class="field-label mb-0">
+              Attendance Percentage (0–100) <span class="required-mark">*</span>
+            </label>
+            <span class="att-pill tabular-nums">{{ form.controls.attendancePercentage.value }}%</span>
+          </div>
+          <input
+            type="range"
+            class="form-range mb-2"
+            min="0"
+            max="100"
+            step="1"
+            aria-label="Attendance percentage slider"
+            [value]="form.controls.attendancePercentage.value"
+            (input)="onSliderInput($event)"
+          />
+          <input
+            id="att-pct"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            class="form-control"
+            formControlName="attendancePercentage"
+            [class.is-invalid]="invalid('attendancePercentage')"
+          />
+          @if (err('attendancePercentage', 'Attendance percentage'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="att-remarks" class="field-label">Remarks</label>
+          <textarea
+            id="att-remarks"
+            rows="3"
+            maxlength="255"
+            class="form-control"
+            formControlName="remarks"
+            placeholder="Attendance observations or status notes..."
+          ></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+          <button
+            type="button"
+            class="btn btn-soft"
+            [disabled]="saving()"
+            (click)="closed.emit()"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            }
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,7 @@
+.preview-card {
+  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  box-shadow: 0 3px 10px -6px rgba(23, 43, 77, 0.14);
+}

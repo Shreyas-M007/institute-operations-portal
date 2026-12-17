@@ -1,0 +1,204 @@
+<div class="page-breadcrumb">
+  <a routerLink="/batches">Batches</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ isEditMode() ? 'Edit Batch' : 'Schedule Batch' }}</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ isEditMode() ? 'Edit Training Batch' : 'Schedule New Batch' }}</h1>
+    <p class="page-subtitle">Assign an active course and trainer, configure dates, mode, and seat capacity.</p>
+  </div>
+  <a routerLink="/batches" class="btn btn-soft">All Batches</a>
+</div>
+
+<app-alert-banner
+  type="error"
+  [message]="errorMessage()"
+  [fieldErrors]="serverFieldErrors()"
+  (dismissed)="errorMessage.set(null)"
+/>
+
+@if (loading()) {
+  <div class="surface-card"><app-loading-spinner label="Loading batch options..." /></div>
+} @else {
+  <div class="form-layout">
+    <div class="surface-card">
+      <div class="surface-card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="batchCode" class="field-label">
+                Batch Code <span class="required-mark">*</span>
+              </label>
+              <input
+                id="batchCode"
+                type="text"
+                class="form-control"
+                formControlName="batchCode"
+                placeholder="e.g. BATCH-2026-JFS-06"
+                [class.is-invalid]="invalid('batchCode')"
+              />
+              @if (err('batchCode', 'Batch code'); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </div>
+
+            <div class="col-md-4">
+              <label for="courseId" class="field-label">
+                Course <span class="required-mark">*</span>
+              </label>
+              <select
+                id="courseId"
+                class="form-select"
+                formControlName="courseId"
+                [class.is-invalid]="invalid('courseId')"
+              >
+                <option [ngValue]="null">Select a course...</option>
+                @for (c of courses(); track c.courseId) {
+                  <option [ngValue]="c.courseId">
+                    {{ c.courseCode }} — {{ c.title }} {{ c.active ? '' : '(Inactive)' }}
+                  </option>
+                }
+              </select>
+              @if (err('courseId', 'Course'); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </div>
+
+            <div class="col-md-4">
+              <label for="trainerId" class="field-label">
+                Trainer <span class="required-mark">*</span>
+              </label>
+              <select
+                id="trainerId"
+                class="form-select"
+                formControlName="trainerId"
+                [class.is-invalid]="invalid('trainerId')"
+              >
+                <option [ngValue]="null">Select a trainer...</option>
+                @for (t of trainers(); track t.trainerId) {
+                  <option [ngValue]="t.trainerId">
+                    {{ t.trainerCode }} — {{ t.fullName }} {{ t.active ? '' : '(Inactive)' }}
+                  </option>
+                }
+              </select>
+              @if (err('trainerId', 'Trainer'); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label for="startDate" class="field-label">
+                Start Date <span class="required-mark">*</span>
+              </label>
+              <input
+                id="startDate"
+                type="date"
+                class="form-control"
+                formControlName="startDate"
+                [class.is-invalid]="invalid('startDate')"
+              />
+              @if (err('startDate', 'Start date'); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label for="endDate" class="field-label">
+                End Date <span class="required-mark">*</span>
+              </label>
+              <input
+                id="endDate"
+                type="date"
+                class="form-control"
+                formControlName="endDate"
+                [class.is-invalid]="invalid('endDate') || hasDateRangeError()"
+              />
+              @if (hasDateRangeError()) {
+                <span class="field-error">End date must be on or after start date.</span>
+              } @else {
+                @if (err('endDate', 'End date'); as msg) {
+                  <span class="field-error">{{ msg }}</span>
+                }
+              }
+            </div>
+
+            <div class="col-md-4">
+              <label for="mode" class="field-label">
+                Delivery Mode <span class="required-mark">*</span>
+              </label>
+              <select id="mode" class="form-select" formControlName="mode" [class.is-invalid]="invalid('mode')">
+                <option value="Classroom">Classroom</option>
+                <option value="Online">Online</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="capacity" class="field-label">
+                Seat Capacity <span class="required-mark">*</span>
+              </label>
+              <input
+                id="capacity"
+                type="number"
+                min="1"
+                step="1"
+                class="form-control"
+                formControlName="capacity"
+                [class.is-invalid]="invalid('capacity')"
+              />
+              @if (err('capacity', 'Capacity'); as msg) {
+                <span class="field-error">{{ msg }}</span>
+              }
+            </div>
+
+            <div class="col-md-4">
+              <label for="status" class="field-label">
+                Batch Status <span class="required-mark">*</span>
+              </label>
+              <select id="status" class="form-select" formControlName="status" [class.is-invalid]="invalid('status')">
+                <option value="Scheduled">Scheduled</option>
+                <option value="Running">Running</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a routerLink="/batches" class="btn btn-soft">Cancel</a>
+            <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving()">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              }
+              {{ isEditMode() ? 'Update Batch' : 'Save Batch' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside class="guide-panel">
+      <div class="preview-card mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="mono-code">{{ form.controls.batchCode.value || 'BATCH-2026-00' }}</span>
+          <app-status-badge [status]="form.controls.status.value || 'Scheduled'" />
+        </div>
+        <div class="fw-bold text-dark">{{ selectedCourseTitle() }}</div>
+        <div class="small text-muted mb-2">{{ selectedTrainerName() }}</div>
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top small tabular-nums">
+          <app-status-badge [status]="form.controls.mode.value || 'Classroom'" />
+          <span class="fw-bold">{{ form.controls.capacity.value || 0 }} seats</span>
+        </div>
+      </div>
+
+      <h2 class="h6 fw-bold mb-2">Scheduling Rules</h2>
+      <ul class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+        <li>Only <strong>active</strong> courses and trainers can be allocated to new cohorts.</li>
+        <li><strong>End Date</strong> must be on or after <strong>Start Date</strong>.</li>
+        <li>When editing an active batch, seat capacity cannot be reduced below current enrolled learners.</li>
+      </ul>
+    </aside>
+  </div>
+}

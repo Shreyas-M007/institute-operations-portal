@@ -1,0 +1,55 @@
+<div class="switcher-wrap" (click)="$event.stopPropagation()">
+  <button
+    type="button"
+    class="density-btn"
+    [class.active]="themeService.density() === 'compact'"
+    [title]="themeService.density() === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'"
+    [attr.aria-label]="themeService.density() === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'"
+    (click)="themeService.toggleDensity()"
+  >
+    <i class="bi bi-distribute-vertical" aria-hidden="true"></i>
+    <span class="d-none d-md-inline">{{ themeService.density() === 'compact' ? 'Compact' : 'Comfort' }}</span>
+  </button>
+
+  <div class="theme-dropdown-wrap">
+    <button
+      type="button"
+      class="theme-trigger"
+      [attr.aria-expanded]="menuOpen()"
+      aria-haspopup="menu"
+      aria-label="Choose portal theme"
+      (click)="toggleMenu($event)"
+    >
+      <span class="theme-swatch" [style.background-color]="themeService.activeThemeMeta().swatch"></span>
+      <span class="d-none d-sm-inline">{{ themeService.activeThemeMeta().label }}</span>
+      <i class="bi bi-chevron-down chevron" aria-hidden="true"></i>
+    </button>
+
+    @if (menuOpen()) {
+      <div class="theme-menu" role="menu" aria-label="Portal themes">
+        <div class="theme-menu-heading">Portal Theme</div>
+        @for (t of themeService.themes; track t.id) {
+          <button
+            type="button"
+            role="menuitemradio"
+            class="theme-option"
+            [class.active]="themeService.activeTheme() === t.id"
+            [attr.aria-checked]="themeService.activeTheme() === t.id"
+            (click)="selectTheme(t.id)"
+          >
+            <span class="theme-swatch-lg" [style.background-color]="t.swatch">
+              <span class="theme-swatch-accent" [style.background-color]="t.accentSwatch"></span>
+            </span>
+            <span class="theme-option-copy">
+              <span class="theme-option-name">{{ t.label }}</span>
+              <span class="theme-option-sub">{{ t.subtitle }}</span>
+            </span>
+            @if (themeService.activeTheme() === t.id) {
+              <i class="bi bi-check-lg text-primary ms-auto" aria-hidden="true"></i>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>
