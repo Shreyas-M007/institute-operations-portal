@@ -1,0 +1,168 @@
+<div class="page-breadcrumb">
+  <a routerLink="/enrolments">Enrolments</a>
+  <span aria-hidden="true">/</span>
+  <span>New Enrolment</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Enrol Student in Batch</h1>
+    <p class="page-subtitle">Server-validated admission enforcing batch seat limits and duplicate enrolment checks.</p>
+  </div>
+  <a routerLink="/enrolments" class="btn btn-soft">All Enrolments</a>
+</div>
+
+<app-alert-banner
+  type="error"
+  [message]="errorMessage"
+  [fieldErrors]="serverFieldErrors"
+  (dismissed)="errorMessage = null"
+></app-alert-banner>
+
+<div class="surface-card" *ngIf="loading">
+  <app-loading-spinner label="Loading students and batches..."></app-loading-spinner>
+</div>
+
+<div *ngIf="!loading" class="form-layout">
+  <div class="surface-card">
+    <div class="surface-card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="studentId" class="field-label">Student <span class="required-mark">*</span></label>
+            <select
+              id="studentId"
+              class="form-select"
+              formControlName="studentId"
+              [class.is-invalid]="invalid('studentId')"
+            >
+              <option [ngValue]="null">Select a registered student...</option>
+              <option *ngFor="let s of students" [ngValue]="s.studentId">
+                {{ s.studentCode }} — {{ s.fullName }} ({{ s.status }})
+              </option>
+            </select>
+            <span class="field-error" *ngIf="err('studentId', 'Student') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-12">
+            <label for="batchId" class="field-label">Training Batch <span class="required-mark">*</span></label>
+            <select
+              id="batchId"
+              class="form-select"
+              formControlName="batchId"
+              (change)="onBatchChange()"
+              [class.is-invalid]="invalid('batchId')"
+            >
+              <option [ngValue]="null">Select a training batch...</option>
+              <option *ngFor="let b of batches" [ngValue]="b.batchId">
+                {{ b.batchCode }} — {{ b.courseTitle }} ({{ b.enrolledCount }}/{{ b.capacity }} · {{ b.remainingSeats }} left)
+              </option>
+            </select>
+            <span class="field-error" *ngIf="err('batchId', 'Batch') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="enrolmentDate" class="field-label">Enrolment Date <span class="required-mark">*</span></label>
+            <input
+              id="enrolmentDate"
+              type="date"
+              class="form-control"
+              formControlName="enrolmentDate"
+              [class.is-invalid]="invalid('enrolmentDate')"
+            />
+            <span class="field-error" *ngIf="err('enrolmentDate', 'Enrolment date') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="status" class="field-label">Initial Status <span class="required-mark">*</span></label>
+            <select id="status" class="form-select" formControlName="status" [class.is-invalid]="invalid('status')">
+              <option value="Enrolled">Enrolled</option>
+              <option value="Waitlisted">Waitlisted</option>
+              <option value="Completed">Completed</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label for="attendancePercentage" class="field-label">Attendance % (0–100)</label>
+            <input
+              id="attendancePercentage"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              class="form-control"
+              formControlName="attendancePercentage"
+              [class.is-invalid]="invalid('attendancePercentage')"
+            />
+            <span class="field-error" *ngIf="err('attendancePercentage', 'Attendance percentage') as msg">{{ msg }}</span>
+          </div>
+
+          <div class="col-12">
+            <label for="remarks" class="field-label">Remarks</label>
+            <textarea
+              id="remarks"
+              rows="3"
+              maxlength="255"
+              class="form-control"
+              formControlName="remarks"
+              placeholder="Optional admission or waitlist notes..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a routerLink="/enrolments" class="btn btn-soft">Cancel</a>
+          <button type="submit" class="btn btn-brand" [disabled]="form.invalid || saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Enrol Student
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <aside class="guide-panel">
+    <ng-container *ngIf="selectedBatch as b; else rulesPanel">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="mono-code">{{ b.batchCode }}</span>
+        <app-status-badge [status]="b.status"></app-status-badge>
+      </div>
+      <h2 class="h6 fw-bold mb-1">{{ b.courseTitle }}</h2>
+      <p class="small text-muted mb-3">
+        Trainer: {{ b.trainerName }}<br />
+        {{ b.startDate }} &rarr; {{ b.endDate }} · {{ b.mode }}
+      </p>
+
+      <div class="d-flex justify-content-between small tabular-nums mb-1">
+        <span class="fw-semibold">{{ b.enrolledCount }} / {{ b.capacity }} seats filled</span>
+        <span [ngClass]="b.remainingSeats === 0 ? 'text-danger fw-bold' : 'text-success fw-bold'">
+          {{ b.remainingSeats }} left
+        </span>
+      </div>
+      <div class="meter-track mb-3">
+        <div
+          class="meter-fill"
+          [class.full]="b.remainingSeats === 0"
+          [style.width.%]="utilization(b.enrolledCount, b.capacity)"
+        ></div>
+      </div>
+
+      <div *ngIf="b.remainingSeats === 0" class="small text-danger fw-medium p-2 rounded bg-white border border-danger-subtle">
+        This batch is at maximum capacity. Submitting as <strong>Enrolled</strong> will be rejected by Spring Boot (HTTP 409); select <strong>Waitlisted</strong> to queue the learner.
+      </div>
+      <div *ngIf="b.remainingSeats !== 0" class="small text-muted">
+        {{ b.waitlistedCount }} student(s) currently waitlisted.
+      </div>
+    </ng-container>
+
+    <ng-template #rulesPanel>
+      <h2 class="h6 fw-bold mb-2">Capacity &amp; Admission Rules</h2>
+      <ul class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+        <li>Select a batch to preview live seat occupancy and remaining capacity.</li>
+        <li><strong>BR-01:</strong> Server rejects <code>Enrolled</code> submissions once active seats reach capacity (<code>409 Conflict</code>).</li>
+        <li><strong>BR-02:</strong> Students cannot hold duplicate active (<code>Enrolled</code> or <code>Waitlisted</code>) records in the same batch.</li>
+      </ul>
+    </ng-template>
+  </aside>
+</div>
