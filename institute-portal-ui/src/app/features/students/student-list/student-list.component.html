@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Student Registry</h1>
+    <p class="page-subtitle">Maintain student master records, qualifications, and enrolment status.</p>
+  </div>
+  <a routerLink="/students/new" class="btn btn-brand">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Register Student
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
+<app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
+
+<app-data-table
+  [search]="search"
+  searchPlaceholder="Search by name, student code, or email..."
+  [empty]="students.length === 0"
+  [loading]="loading"
+  emptyTitle="No students found"
+  emptyMessage="Register a student or adjust your search query."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter students by status">
+    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === ''" (click)="onStatusChange('')">All</button>
+    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === 'Active'" (click)="onStatusChange('Active')">Active</button>
+    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === 'Inactive'" (click)="onStatusChange('Inactive')">Inactive</button>
+  </div>
+
+  <a empty-action routerLink="/students/new" class="btn btn-sm btn-brand">Register Student</a>
+
+  <app-loading-spinner *ngIf="loading" label="Loading students..."></app-loading-spinner>
+
+  <table *ngIf="!loading" class="table portal-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name &amp; Contact</th>
+        <th>Qualification</th>
+        <th>Registered</th>
+        <th class="text-center">Enrolments</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let student of students">
+        <td><span class="mono-code">{{ student.studentCode }}</span></td>
+        <td>
+          <a [routerLink]="['/students', student.studentId]" class="row-title-link d-block">
+            {{ student.fullName }}
+          </a>
+          <small class="text-muted">{{ student.email }} · {{ student.phone }}</small>
+        </td>
+        <td>{{ student.qualification }}</td>
+        <td class="tabular-nums small text-muted">{{ student.registrationDate }}</td>
+        <td class="text-center tabular-nums">{{ student.enrolmentCount }}</td>
+        <td><app-status-badge [status]="student.status"></app-status-badge></td>
+        <td class="text-end text-nowrap">
+          <div class="row-action-group">
+            <a
+              [routerLink]="['/students', student.studentId]"
+              class="icon-action-btn"
+              title="View student record"
+              aria-label="View student record"
+            >
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </a>
+            <a
+              [routerLink]="['/students', student.studentId, 'edit']"
+              class="icon-action-btn"
+              title="Edit student"
+              aria-label="Edit student"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete student"
+              aria-label="Delete student"
+              (click)="promptDelete(student)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget"
+  title="Delete Student"
+  [message]="'Delete student ' + (deleteTarget ? deleteTarget.fullName : '') + '? Students with existing enrolments cannot be deleted and should be set to Inactive.'"
+  confirmLabel="Delete Student"
+  [busy]="deleting"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget = null"
+></app-confirm-dialog>

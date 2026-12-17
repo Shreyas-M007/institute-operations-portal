@@ -1,0 +1,129 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Training Batches</h1>
+    <p class="page-subtitle">Schedule cohorts, allocate trainers, and track live seat capacity.</p>
+  </div>
+  <a routerLink="/batches/new" class="btn btn-brand">
+    <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
+  </a>
+</div>
+
+<app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
+<app-alert-banner type="success" [message]="successMessage" (dismissed)="successMessage = null"></app-alert-banner>
+
+<app-data-table
+  [search]="search"
+  searchPlaceholder="Search by batch code, course, or trainer..."
+  [empty]="batches.length === 0"
+  [loading]="loading"
+  emptyTitle="No batches found"
+  emptyMessage="Schedule a new training batch or clear your active filter."
+  (searchChange)="onSearchChange($event)"
+>
+  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter batches by status">
+    <button
+      *ngFor="let opt of statusOptions"
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="statusFilter === opt.value"
+      (click)="onStatusChange(opt.value)"
+    >
+      {{ opt.label }}
+    </button>
+  </div>
+
+  <a empty-action routerLink="/batches/new" class="btn btn-sm btn-brand">Schedule Batch</a>
+
+  <app-loading-spinner *ngIf="loading" label="Loading batches..."></app-loading-spinner>
+
+  <table *ngIf="!loading" class="table portal-table">
+    <thead>
+      <tr>
+        <th>Batch Code</th>
+        <th>Course</th>
+        <th>Trainer</th>
+        <th>Dates</th>
+        <th>Mode</th>
+        <th>Seat Capacity</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let batch of batches">
+        <td>
+          <a [routerLink]="['/batches', batch.batchId]" class="text-decoration-none">
+            <span class="mono-code">{{ batch.batchCode }}</span>
+          </a>
+        </td>
+        <td>
+          <a [routerLink]="['/courses', batch.courseId]" class="row-title-link d-block">{{ batch.courseTitle }}</a>
+          <small class="text-muted">{{ batch.courseCode }}</small>
+        </td>
+        <td>{{ batch.trainerName }}</td>
+        <td class="small tabular-nums text-nowrap text-muted">{{ batch.startDate }} &rarr; {{ batch.endDate }}</td>
+        <td><app-status-badge [status]="batch.mode"></app-status-badge></td>
+        <td style="min-width: 165px;">
+          <div class="d-flex justify-content-between small tabular-nums mb-1">
+            <span class="fw-semibold">{{ batch.enrolledCount }}/{{ batch.capacity }}</span>
+            <span [ngClass]="batch.remainingSeats === 0 ? 'text-danger fw-semibold' : 'text-muted'">
+              {{ batch.remainingSeats === 0 ? 'Full' : batch.remainingSeats + ' left' }}
+            </span>
+          </div>
+          <div class="meter-track">
+            <div
+              class="meter-fill"
+              [class.full]="batch.remainingSeats === 0"
+              [style.width.%]="utilization(batch.enrolledCount, batch.capacity)"
+            ></div>
+          </div>
+        </td>
+        <td><app-status-badge [status]="batch.status"></app-status-badge></td>
+        <td class="text-end text-nowrap">
+          <div class="row-action-group">
+            <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft">
+              <i class="bi bi-people" aria-hidden="true"></i> Roster
+            </a>
+            <a
+              [routerLink]="['/batches', batch.batchId, 'edit']"
+              class="icon-action-btn"
+              title="Edit batch"
+              aria-label="Edit batch"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </a>
+            <button
+              *ngIf="batch.status !== 'Cancelled'"
+              type="button"
+              class="icon-action-btn warn"
+              title="Cancel batch"
+              aria-label="Cancel batch"
+              (click)="cancelBatch(batch)"
+            >
+              <i class="bi bi-slash-circle" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-action-btn danger"
+              title="Delete batch"
+              aria-label="Delete batch"
+              (click)="promptDelete(batch)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</app-data-table>
+
+<app-confirm-dialog
+  [open]="!!deleteTarget"
+  title="Delete Batch"
+  [message]="'Delete batch ' + (deleteTarget ? deleteTarget.batchCode : '') + '? Batches with existing enrolments cannot be hard-deleted and must be Cancelled instead.'"
+  confirmLabel="Delete Batch"
+  [busy]="deleting"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteTarget = null"
+></app-confirm-dialog>
