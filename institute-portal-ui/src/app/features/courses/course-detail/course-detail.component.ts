@@ -23,7 +23,6 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
     LoadingSpinnerComponent,
   ],
   templateUrl: './course-detail.component.html',
-  styleUrl: './course-detail.component.css',
 })
 export class CourseDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

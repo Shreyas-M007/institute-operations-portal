@@ -45,6 +45,14 @@ public class EnrolmentController {
         return enrolmentService.update(id, request);
     }
 
+    @PatchMapping("/{id}/withdraw")
+    public EnrolmentResponse withdraw(
+            @PathVariable Long id,
+            @RequestParam(required = false) String remarks
+    ) {
+        return enrolmentService.withdraw(id, remarks);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         enrolmentService.delete(id);

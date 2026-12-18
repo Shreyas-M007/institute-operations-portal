@@ -24,7 +24,6 @@ import { getInitials } from '../../../shared/utils/form-helpers';
     LoadingSpinnerComponent,
   ],
   templateUrl: './trainer-detail.component.html',
-  styleUrl: './trainer-detail.component.css',
 })
 export class TrainerDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

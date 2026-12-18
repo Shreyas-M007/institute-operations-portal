@@ -25,7 +25,6 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
     LoadingSpinnerComponent,
   ],
   templateUrl: './batch-list.component.html',
-  styleUrl: './batch-list.component.css',
 })
 export class BatchListComponent implements OnInit {
   private readonly batchService = inject(BatchService);

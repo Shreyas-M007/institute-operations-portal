@@ -24,7 +24,6 @@ import { getInitials } from '../../../shared/utils/form-helpers';
     LoadingSpinnerComponent,
   ],
   templateUrl: './student-detail.component.html',
-  styleUrl: './student-detail.component.css',
 })
 export class StudentDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

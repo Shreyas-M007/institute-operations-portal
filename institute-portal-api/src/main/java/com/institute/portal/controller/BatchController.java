@@ -2,7 +2,9 @@ package com.institute.portal.controller;
 
 import com.institute.portal.dto.BatchRequest;
 import com.institute.portal.dto.BatchResponse;
+import com.institute.portal.dto.EnrolmentResponse;
 import com.institute.portal.service.BatchService;
+import com.institute.portal.service.EnrolmentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +17,11 @@ import java.util.List;
 public class BatchController {
 
     private final BatchService batchService;
+    private final EnrolmentService enrolmentService;
 
-    public BatchController(BatchService batchService) {
+    public BatchController(BatchService batchService, EnrolmentService enrolmentService) {
         this.batchService = batchService;
+        this.enrolmentService = enrolmentService;
     }
 
     @GetMapping
@@ -33,6 +37,12 @@ public class BatchController {
     @GetMapping("/{id}")
     public BatchResponse getById(@PathVariable Long id) {
         return batchService.findById(id);
+    }
+
+    @GetMapping("/{id}/roster")
+    public List<EnrolmentResponse> getRoster(@PathVariable Long id) {
+        batchService.findById(id);
+        return enrolmentService.findAll(id, null, null);
     }
 
     @PostMapping

@@ -27,7 +27,6 @@ import { AttendanceEditorComponent } from '../../enrolments/attendance-editor/at
     AttendanceEditorComponent,
   ],
   templateUrl: './batch-roster.component.html',
-  styleUrl: './batch-roster.component.css',
 })
 export class BatchRosterComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

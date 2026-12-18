@@ -101,7 +101,7 @@ erDiagram
 │       │   ├── entity/                           # 5 JPA @Entity classes
 │       │   ├── exception/                        # GlobalExceptionHandler & ApiErrorResponse
 │       │   ├── repository/                       # Spring Data JPA repositories
-│       │   └── service/                          # Transactional business rule enforcement
+│       │   └── service/                          # Service contracts + service/impl/ implementations
 │       ├── main/resources/
 │       │   ├── application.properties            # Uses env vars (no hardcoded secrets)
 │       │   └── schema-and-data.sql               # MySQL 8.x InnoDB DDL + sample seed rows
