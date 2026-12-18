@@ -1,10 +1,5 @@
 import { Component } from '@angular/core';
 
-interface NavGroup {
-  heading: string;
-  items: { label: string; route: string; icon: string }[];
-}
-
 @Component({
   selector: 'app-navbar',
   standalone: false,
@@ -14,25 +9,12 @@ interface NavGroup {
 export class NavbarComponent {
   mobileOpen = false;
 
-  readonly navGroups: NavGroup[] = [
-    {
-      heading: 'Overview',
-      items: [{ label: 'Dashboard', route: '/dashboard', icon: 'bi-grid-1x2' }],
-    },
-    {
-      heading: 'Masters',
-      items: [
-        { label: 'Courses', route: '/courses', icon: 'bi-journal-code' },
-        { label: 'Trainers', route: '/trainers', icon: 'bi-person-workspace' },
-        { label: 'Students', route: '/students', icon: 'bi-mortarboard' },
-      ],
-    },
-    {
-      heading: 'Operations',
-      items: [
-        { label: 'Batches', route: '/batches', icon: 'bi-calendar3' },
-        { label: 'Enrolments', route: '/enrolments', icon: 'bi-person-check' },
-      ],
-    },
+  readonly navItems = [
+    { label: 'Dashboard', route: '/dashboard', icon: 'bi-grid-fill' },
+    { label: 'Courses', route: '/courses', icon: 'bi-journal-bookmark' },
+    { label: 'Trainers', route: '/trainers', icon: 'bi-person-badge' },
+    { label: 'Students', route: '/students', icon: 'bi-mortarboard' },
+    { label: 'Batches', route: '/batches', icon: 'bi-calendar3' },
+    { label: 'Enrolments', route: '/enrolments', icon: 'bi-card-checklist' },
   ];
 }

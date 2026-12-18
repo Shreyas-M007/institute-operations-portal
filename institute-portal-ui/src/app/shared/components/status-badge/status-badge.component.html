@@ -1,4 +1,11 @@
-<span class="status-pill" [ngClass]="badgeClass()">
-  <span class="status-dot" aria-hidden="true"></span>
+<span *ngIf="isMode(); else statusPill" class="mode-tag">
+  <i [class]="'bi ' + modeIcon()" aria-hidden="true"></i>
   <span>{{ displayLabel() }}</span>
 </span>
+
+<ng-template #statusPill>
+  <span class="status-pill" [ngClass]="badgeClass()">
+    <span>{{ displayLabel() }}</span>
+    <i [class]="'bi ' + statusIcon()" aria-hidden="true"></i>
+  </span>
+</ng-template>
