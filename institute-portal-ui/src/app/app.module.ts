@@ -1,16 +1,18 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
+import { NavbarComponent } from './shared/components/navbar/navbar.component';
+import { StatusBadgeComponent } from './shared/components/status-badge/status-badge.component';
 import { AlertBannerComponent } from './shared/components/alert-banner/alert-banner.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { DataTableComponent } from './shared/components/data-table/data-table.component';
 import { LoadingSpinnerComponent } from './shared/components/loading-spinner/loading-spinner.component';
-import { NavbarComponent } from './shared/components/navbar/navbar.component';
-import { StatusBadgeComponent } from './shared/components/status-badge/status-badge.component';
+
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CourseListComponent } from './features/courses/course-list/course-list.component';
 import { CourseFormComponent } from './features/courses/course-form/course-form.component';
@@ -32,12 +34,12 @@ import { AttendanceEditorComponent } from './features/enrolments/attendance-edit
 @NgModule({
   declarations: [
     AppComponent,
+    NavbarComponent,
+    StatusBadgeComponent,
     AlertBannerComponent,
     ConfirmDialogComponent,
     DataTableComponent,
     LoadingSpinnerComponent,
-    NavbarComponent,
-    StatusBadgeComponent,
     DashboardComponent,
     CourseListComponent,
     CourseFormComponent,
@@ -54,16 +56,16 @@ import { AttendanceEditorComponent } from './features/enrolments/attendance-edit
     BatchRosterComponent,
     EnrolmentListComponent,
     EnrolmentFormComponent,
-    AttendanceEditorComponent
+    AttendanceEditorComponent,
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
+    HttpClientModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule
+    AppRoutingModule,
   ],
   providers: [],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

@@ -91,5 +91,5 @@ npm run build
 | Courses | `GET/POST /api/courses`, `POST /api/courses/bulk`, `GET /api/courses/category/{category}`, `GET/PUT/DELETE /api/courses/{id}` |
 | Trainers | `GET/POST /api/trainers`, `POST /api/trainers/bulk`, `GET/PUT/DELETE /api/trainers/{id}` |
 | Students | `GET/POST /api/students`, `POST /api/students/bulk`, `GET /api/students/status/{status}`, `GET/PUT/DELETE /api/students/{id}` |
-| Batches | `GET/POST /api/batches`, `POST /api/batches/bulk`, `GET /api/batches/status/{status}`, `GET/PUT/DELETE /api/batches/{id}` |
-| Enrolments | `GET/POST /api/enrolments`, `POST /api/enrolments/bulk`, `GET /api/enrolments/batch/{batchId}`, `GET /api/enrolments/student/{studentId}`, `GET/PUT/DELETE /api/enrolments/{id}` |
+| Batches | `GET/POST /api/batches`, `POST /api/batches/bulk`, `GET /api/batches/status/{status}`, `GET/PUT/DELETE /api/batches/{id}`, `GET /api/batches/{id}/roster` |
+| Enrolments | `GET/POST /api/enrolments`, `POST /api/enrolments/bulk`, `GET /api/enrolments/batch/{batchId}`, `GET /api/enrolments/student/{studentId}`, `GET/PUT/DELETE /api/enrolments/{id}`, `PATCH /api/enrolments/{id}/withdraw` |
