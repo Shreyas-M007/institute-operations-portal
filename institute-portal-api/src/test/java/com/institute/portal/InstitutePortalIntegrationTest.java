@@ -249,6 +249,34 @@ class InstitutePortalIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
 
+        mockMvc.perform(get("/api/batches/" + batchId + "/roster"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+
+        // Patch withdraw endpoint test and re-enrol cleanup for summary counts below
+        Number student2EnrolmentId = JsonPath.read(
+                mockMvc.perform(get("/api/batches/" + batchId + "/roster"))
+                        .andReturn().getResponse().getContentAsString(),
+                "$[0].enrolmentId"
+        );
+        mockMvc.perform(patch("/api/enrolments/" + student2EnrolmentId + "/withdraw")
+                        .param("remarks", "Temporary pause"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Withdrawn"))
+                .andExpect(jsonPath("$.remarks").value("Temporary pause"));
+
+        mockMvc.perform(put("/api/enrolments/" + student2EnrolmentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "status": "Enrolled",
+                                  "attendancePercentage": 90.00,
+                                  "remarks": "Resumed seat"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Enrolled"));
+
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/courses']").exists());

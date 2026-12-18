@@ -12,5 +12,6 @@ public interface EnrolmentService {
     List<Enrolment> getEnrolmentsByStudentId(Long studentId);
     Enrolment getEnrolmentById(Long id);
     Enrolment updateEnrolment(Long id, Enrolment updated);
+    Enrolment withdrawEnrolment(Long id, String remarks);
     String deleteEnrolment(Long id);
 }

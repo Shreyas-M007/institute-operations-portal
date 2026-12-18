@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.institute.portal.entity.Batch;
+import com.institute.portal.entity.Enrolment;
 import com.institute.portal.service.BatchService;
+import com.institute.portal.service.EnrolmentService;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -24,9 +26,11 @@ import com.institute.portal.service.BatchService;
 public class BatchController {
 
     private final BatchService batchService;
+    private final EnrolmentService enrolmentService;
 
-    public BatchController(BatchService batchService) {
+    public BatchController(BatchService batchService, EnrolmentService enrolmentService) {
         this.batchService = batchService;
+        this.enrolmentService = enrolmentService;
     }
 
     // POST /api/batches -> Add single batch
@@ -58,6 +62,13 @@ public class BatchController {
     @GetMapping("/{id}")
     public ResponseEntity<Batch> getBatchById(@PathVariable Long id) {
         return ResponseEntity.ok(batchService.getBatchById(id));
+    }
+
+    // GET /api/batches/{id}/roster -> Get batch roster
+    @GetMapping("/{id}/roster")
+    public ResponseEntity<List<Enrolment>> getBatchRoster(@PathVariable Long id) {
+        batchService.getBatchById(id);
+        return ResponseEntity.ok(enrolmentService.getEnrolmentsByBatchId(id));
     }
 
     // GET /api/batches/status/{status} -> Filter batches by status

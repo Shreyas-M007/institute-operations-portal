@@ -23,7 +23,7 @@ export class EnrolmentService {
   }
 
   getBatchRoster(batchId: number): Observable<Enrolment[]> {
-    return this.getAll({ batchId });
+    return this.http.get<Enrolment[]>(`${API_BASE_URL}/batches/${batchId}/roster`);
   }
 
   getById(id: number): Observable<Enrolment> {
@@ -39,11 +39,15 @@ export class EnrolmentService {
   }
 
   withdraw(enrolment: Enrolment, remarks?: string): Observable<Enrolment> {
-    return this.update(enrolment.enrolmentId, {
-      status: 'Withdrawn',
-      attendancePercentage: enrolment.attendancePercentage,
-      remarks: remarks ?? enrolment.remarks ?? 'Withdrawn via portal',
-    });
+    let params = new HttpParams();
+    if (remarks?.trim()) {
+      params = params.set('remarks', remarks.trim());
+    }
+    return this.http.patch<Enrolment>(
+      `${this.baseUrl}/${enrolment.enrolmentId}/withdraw`,
+      null,
+      { params }
+    );
   }
 
   delete(id: number): Observable<string> {

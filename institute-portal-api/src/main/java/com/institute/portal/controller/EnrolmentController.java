@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -75,6 +76,15 @@ public class EnrolmentController {
     @PutMapping("/{id}")
     public ResponseEntity<Enrolment> updateEnrolment(@PathVariable Long id, @RequestBody Enrolment updated) {
         return ResponseEntity.ok(enrolmentService.updateEnrolment(id, updated));
+    }
+
+    // PATCH /api/enrolments/{id}/withdraw -> Withdraw an enrolment
+    @PatchMapping("/{id}/withdraw")
+    public ResponseEntity<Enrolment> withdrawEnrolment(
+            @PathVariable Long id,
+            @RequestParam(required = false) String remarks
+    ) {
+        return ResponseEntity.ok(enrolmentService.withdrawEnrolment(id, remarks));
     }
 
     // DELETE /api/enrolments/{id} -> Delete enrolment

@@ -213,6 +213,26 @@ public class EnrolmentServiceImpl implements EnrolmentService {
 
     @Override
     @Transactional
+    public Enrolment withdrawEnrolment(Long id, String remarks) {
+        if (remarks != null && remarks.trim().length() > 255) {
+            throw new InvalidDataException("Remarks must not exceed 255 characters");
+        }
+        Enrolment enrolment = enrolmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Enrolment not found with id: " + id));
+        enrolment.setStatus("Withdrawn");
+        if (remarks != null && !remarks.isBlank()) {
+            enrolment.setRemarks(remarks.trim());
+        }
+        Enrolment saved = enrolmentRepository.save(enrolment);
+        Student student = studentRepository.findById(saved.getStudentId()).orElse(null);
+        Batch batch = batchRepository.findById(saved.getBatchId()).orElse(null);
+        Course course = batch == null ? null : courseRepository.findById(batch.getCourseId()).orElse(null);
+        populateDetails(saved, student, batch, course);
+        return saved;
+    }
+
+    @Override
+    @Transactional
     public String deleteEnrolment(Long id) {
         if (!enrolmentRepository.existsById(id)) {
             throw new ResourceNotFoundException("Enrolment not found with id: " + id);
