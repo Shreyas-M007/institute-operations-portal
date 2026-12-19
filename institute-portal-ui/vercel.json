@@ -4,7 +4,7 @@
   "outputDirectory": "dist/institute-portal-ui/browser",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

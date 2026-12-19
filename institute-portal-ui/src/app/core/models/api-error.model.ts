@@ -20,7 +20,7 @@ export function parseApiError(err: unknown, fallback = 'An unexpected error occu
     if (err.status === 0) {
       return {
         status: 0,
-        message: 'Cannot reach the Spring Boot API at http://localhost:8080. Ensure the backend server is running.',
+        message: 'Cannot reach the Spring Boot API. Ensure the backend server is running.',
         fieldErrors: {},
       };
     }
