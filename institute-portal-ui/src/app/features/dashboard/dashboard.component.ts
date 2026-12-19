@@ -14,6 +14,7 @@ export class DashboardComponent implements OnInit {
   summary: DashboardSummary | null = null;
   loading = true;
   errorMessage: string | null = null;
+  quickSearch = '';
   selectedTab = 'All';
   readonly statusTabs = ['All', 'Running', 'Scheduled', 'Completed'];
 
@@ -21,27 +22,44 @@ export class DashboardComponent implements OnInit {
 
   get filteredBatches(): Batch[] {
     const batches = this.summary ? this.summary.batches : [];
-    if (this.selectedTab === 'All') return batches;
-    return batches.filter((b) => b.status === this.selectedTab);
+    const q = this.quickSearch.trim().toLowerCase();
+    return batches.filter((b) => {
+      const statusOk = this.selectedTab === 'All' || b.status === this.selectedTab;
+      if (!statusOk) return false;
+      if (!q) return true;
+      return (
+        b.batchCode.toLowerCase().includes(q) ||
+        b.courseTitle.toLowerCase().includes(q) ||
+        b.trainerName.toLowerCase().includes(q) ||
+        b.mode.toLowerCase().includes(q)
+      );
+    });
   }
 
-  get seatTotals(): {
-    occupied: number;
-    capacity: number;
-    remaining: number;
-    fullCount: number;
-    rate: number;
-  } {
+  get highlightCohorts(): Batch[] {
+    const batches = this.filteredBatches;
+    const active = batches.filter((b) => b.status === 'Running' || b.status === 'Scheduled');
+    return (active.length > 0 ? active : batches).slice(0, 3);
+  }
+
+  get attentionBatches(): Batch[] {
+    return [...this.filteredBatches]
+      .sort((a, b) => a.remainingSeats - b.remainingSeats || b.waitlistedCount - a.waitlistedCount)
+      .slice(0, 4);
+  }
+
+  get seatSummary(): { occupied: number; capacity: number; rate: number } {
     const batches = this.summary ? this.summary.batches : [];
-    const openBatches = batches.filter(
-      (b) => b.status === 'Running' || b.status === 'Scheduled'
-    );
-    const occupied = openBatches.reduce((sum, b) => sum + b.enrolledCount, 0);
-    const capacity = openBatches.reduce((sum, b) => sum + b.capacity, 0);
-    const remaining = openBatches.reduce((sum, b) => sum + b.remainingSeats, 0);
-    const fullCount = openBatches.filter((b) => b.remainingSeats === 0).length;
+    const open = batches.filter((b) => b.status === 'Running' || b.status === 'Scheduled');
+    const occupied = open.reduce((sum, b) => sum + b.enrolledCount, 0);
+    const capacity = open.reduce((sum, b) => sum + b.capacity, 0);
     const rate = capacity > 0 ? Math.min(100, Math.round((occupied / capacity) * 100)) : 0;
-    return { occupied, capacity, remaining, fullCount, rate };
+    return { occupied, capacity, rate };
+  }
+
+  get totalRecords(): number {
+    if (!this.summary) return 0;
+    return this.summary.totalCourses + this.summary.totalStudents + this.summary.totalEnrolments;
   }
 
   ngOnInit(): void {
@@ -57,8 +75,18 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  ratioPercent(part: number, total: number): number {
+    if (!total || total <= 0) return 0;
+    return Math.min(100, Math.max(8, Math.round((part / total) * 100)));
+  }
+
   utilizationPercent(enrolled: number, capacity: number): number {
     if (!capacity || capacity <= 0) return 0;
     return Math.min(100, Math.round((enrolled / capacity) * 100));
+  }
+
+  openSeatsPercent(batch: Batch): number {
+    if (!batch.capacity || batch.capacity <= 0) return 0;
+    return Math.min(100, Math.round((batch.remainingSeats / batch.capacity) * 100));
   }
 }

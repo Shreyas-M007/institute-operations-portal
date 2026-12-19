@@ -1,15 +1,21 @@
-<div class="page-header dashboard-hero">
-  <div>
-    <span class="dashboard-eyebrow"><i class="bi bi-activity" aria-hidden="true"></i> OVERVIEW &amp; PERFORMANCE</span>
-    <h1 class="page-title">Institute Operations</h1>
-    <p class="page-subtitle">Real-time cohort capacity, trainer allocation, and student enrolment metrics.</p>
+<div class="dash-topbar">
+  <div class="dash-search-wrap">
+    <i class="bi bi-search dash-search-icon" aria-hidden="true"></i>
+    <input
+      type="search"
+      class="form-control dash-search-input"
+      [(ngModel)]="quickSearch"
+      aria-label="Filter dashboard batches by course, code, or trainer"
+      placeholder="Search cohorts, courses, or trainers..."
+    />
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a routerLink="/batches/new" class="btn btn-soft">
-      <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <a routerLink="/courses/new" class="btn btn-soft">
+      <i class="bi bi-journal-plus" aria-hidden="true"></i> New Course
     </a>
-    <a routerLink="/enrolments/new" class="btn btn-brand">
-      <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
+    <a routerLink="/batches/new" class="btn btn-brand">
+      <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
     </a>
   </div>
 </div>
@@ -17,185 +23,231 @@
 <app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
 
 <div class="surface-card" *ngIf="loading">
-  <app-loading-spinner label="Loading dashboard metrics..."></app-loading-spinner>
+  <app-loading-spinner label="Loading dashboard..."></app-loading-spinner>
 </div>
 
 <ng-container *ngIf="!loading && summary as data">
-  <div class="row g-3 mb-4">
-    <div class="col-12 col-lg-5">
-      <div class="pulse-card">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div>
-            <div class="pulse-label">Active Seat Occupancy</div>
-            <div class="pulse-figure tabular-nums">
-              {{ seatTotals.occupied }}<span class="pulse-total"> / {{ seatTotals.capacity }}</span>
-            </div>
+  <div class="row g-3 align-items-stretch mb-4">
+    <div class="col-12 col-xl-7">
+      <section class="hero-card" aria-label="Operations summary banner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Institute Operations</span>
+          <h1 class="hero-title">Good morning, Operations Team</h1>
+          <p class="hero-subtitle">
+            <strong>{{ data.runningBatches }} running batches</strong> and
+            <strong>{{ data.scheduledBatches }} scheduled cohorts</strong> active across
+            {{ data.activeCourses }} courses.
+          </p>
+          <div class="hero-actions">
+            <a routerLink="/batches" class="hero-link">
+              View all batches <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+            <a routerLink="/enrolments/new" class="btn btn-sm hero-pill-btn">
+              <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
+            </a>
           </div>
-          <span class="pulse-pct tabular-nums">{{ seatTotals.rate }}%</span>
         </div>
 
-        <div class="pulse-bar-track my-3">
-          <div class="pulse-bar-fill" [style.width.%]="seatTotals.rate"></div>
-        </div>
-
-        <div class="pulse-meta-row">
-          <div>
-            <span class="pulse-meta-val tabular-nums">{{ seatTotals.remaining }}</span>
-            <span class="pulse-meta-key">Open Seats</span>
-          </div>
-          <div>
-            <span class="pulse-meta-val tabular-nums">{{ seatTotals.fullCount }}</span>
-            <span class="pulse-meta-key">Full Batches</span>
-          </div>
-          <div>
-            <span class="pulse-meta-val tabular-nums">{{ data.activeTrainers }}</span>
-            <span class="pulse-meta-key">Active Trainers</span>
+        <div class="hero-metric-panel d-none d-sm-flex" aria-hidden="true">
+          <div class="hero-metric-top">Seat Utilization</div>
+          <div class="hero-metric-value tabular-nums">{{ seatSummary.rate }}%</div>
+          <div class="hero-metric-sub tabular-nums">{{ seatSummary.occupied }} / {{ seatSummary.capacity }} seats</div>
+          <div class="hero-metric-bar">
+            <div class="hero-metric-bar-fill" [style.width.%]="seatSummary.rate"></div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="col-12 col-lg-7">
-      <div class="row g-3 h-100">
-        <div class="col-6">
-          <a routerLink="/courses" class="kpi-tile text-decoration-none">
-            <div class="kpi-top">
-              <span class="kpi-label">Active Courses</span>
-              <span class="kpi-icon accent"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
-            </div>
-            <div class="kpi-value tabular-nums">{{ data.activeCourses }}</div>
-            <div class="kpi-meta">{{ data.totalCourses }} total in catalogue</div>
-          </a>
-        </div>
-        <div class="col-6">
-          <a routerLink="/batches" class="kpi-tile text-decoration-none">
-            <div class="kpi-top">
-              <span class="kpi-label">Running Batches</span>
-              <span class="kpi-icon accent"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
-            </div>
-            <div class="kpi-value tabular-nums">{{ data.runningBatches }}</div>
-            <div class="kpi-meta">{{ data.scheduledBatches }} scheduled upcoming</div>
-          </a>
-        </div>
-        <div class="col-6">
-          <a routerLink="/enrolments" class="kpi-tile text-decoration-none">
-            <div class="kpi-top">
-              <span class="kpi-label">Active Enrolments</span>
-              <span class="kpi-icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
-            </div>
-            <div class="kpi-value tabular-nums">{{ data.activeEnrolments }}</div>
-            <div class="kpi-meta">{{ data.waitlistedEnrolments }} waitlisted · {{ data.totalEnrolments }} total</div>
-          </a>
-        </div>
-        <div class="col-6">
-          <a routerLink="/students" class="kpi-tile text-decoration-none">
-            <div class="kpi-top">
-              <span class="kpi-label">Total Students</span>
-              <span class="kpi-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
-            </div>
-            <div class="kpi-value tabular-nums">{{ data.totalStudents }}</div>
-            <div class="kpi-meta">{{ data.activeStudents }} active student records</div>
-          </a>
-        </div>
+    <div class="col-12 col-xl-5">
+      <div class="panel-heading-row mb-2">
+        <h2 class="section-heading">Portal Summary</h2>
+        <span class="records-caption tabular-nums">{{ totalRecords }} RECORDS</span>
+      </div>
+      <div class="ring-grid">
+        <a routerLink="/courses" class="ring-tile text-decoration-none">
+          <div>
+            <div class="ring-value tabular-nums">{{ data.activeCourses }}</div>
+            <div class="ring-label">Courses</div>
+            <div class="ring-sub tabular-nums">{{ data.totalCourses }} total</div>
+          </div>
+          <div class="donut-ring" [style.--pct]="ratioPercent(data.activeCourses, data.totalCourses)" style="--ring-color: var(--ring-indigo);"></div>
+        </a>
+
+        <a routerLink="/batches" class="ring-tile text-decoration-none">
+          <div>
+            <div class="ring-value tabular-nums">{{ data.runningBatches }}</div>
+            <div class="ring-label">Running</div>
+            <div class="ring-sub tabular-nums">{{ data.scheduledBatches }} scheduled</div>
+          </div>
+          <div class="donut-ring" [style.--pct]="ratioPercent(data.runningBatches, data.batches.length)" style="--ring-color: var(--ring-coral);"></div>
+        </a>
+
+        <a routerLink="/enrolments" class="ring-tile text-decoration-none">
+          <div>
+            <div class="ring-value tabular-nums">{{ data.activeEnrolments }}</div>
+            <div class="ring-label">Enrolments</div>
+            <div class="ring-sub tabular-nums">{{ data.waitlistedEnrolments }} waitlisted</div>
+          </div>
+          <div class="donut-ring" [style.--pct]="seatSummary.rate" style="--ring-color: var(--ring-amber);"></div>
+        </a>
+
+        <a routerLink="/students" class="ring-tile text-decoration-none">
+          <div>
+            <div class="ring-value tabular-nums">{{ data.activeStudents }}</div>
+            <div class="ring-label">Students</div>
+            <div class="ring-sub tabular-nums">{{ data.activeTrainers }} trainers</div>
+          </div>
+          <div class="donut-ring" [style.--pct]="ratioPercent(data.activeStudents, data.totalStudents)" style="--ring-color: var(--ring-green);"></div>
+        </a>
       </div>
     </div>
   </div>
 
-  <div class="surface-card">
-    <div class="surface-card-header">
-      <div>
-        <h2 class="h6 fw-bold mb-0">Batch Capacity &amp; Status Overview</h2>
-        <small class="text-muted">Live seat allocation across training cohorts.</small>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="filter-tabs" role="tablist" aria-label="Filter batches by status">
-          <button
-            *ngFor="let tab of statusTabs"
-            type="button"
-            class="filter-tab-btn"
-            [class.active]="selectedTab === tab"
-            (click)="selectedTab = tab"
-          >
-            {{ tab }}
-          </button>
+  <div class="panel-heading-row mb-2">
+    <h2 class="section-heading">Cohort Seat Capacity</h2>
+    <a routerLink="/batches" class="view-all-link">
+      View all <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <div class="surface-card cohort-strip-card mb-4">
+    <div class="cohort-legend">
+      <span><i class="legend-dot green" aria-hidden="true"></i> Enrolled Seats</span>
+      <span><i class="legend-dot amber" aria-hidden="true"></i> Remaining Capacity</span>
+    </div>
+
+    <div *ngIf="highlightCohorts.length === 0" class="py-3 text-center text-muted small">
+      No cohorts match "{{ quickSearch }}".
+    </div>
+
+    <div *ngIf="highlightCohorts.length > 0" class="cohort-grid">
+      <a
+        *ngFor="let b of highlightCohorts"
+        [routerLink]="['/batches', b.batchId, 'roster']"
+        class="cohort-slot text-decoration-none"
+      >
+        <div class="cohort-meta">
+          <div class="cohort-title">{{ b.courseTitle }}</div>
+          <div class="cohort-sub">{{ b.batchCode }} · {{ b.trainerName }}</div>
         </div>
-        <a routerLink="/batches" class="btn btn-sm btn-soft">All Batches</a>
+
+        <div class="cohort-bars">
+          <div class="bar-line">
+            <div class="bar-track">
+              <div class="bar-fill green" [style.width.%]="utilizationPercent(b.enrolledCount, b.capacity)"></div>
+            </div>
+            <span class="bar-pct tabular-nums">{{ utilizationPercent(b.enrolledCount, b.capacity) }}%</span>
+          </div>
+          <div class="bar-line">
+            <div class="bar-track">
+              <div class="bar-fill amber" [style.width.%]="openSeatsPercent(b)"></div>
+            </div>
+            <span class="bar-pct tabular-nums">{{ b.enrolledCount }}/{{ b.capacity }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-7">
+      <div class="panel-heading-row mb-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h2 class="section-heading">Active Cohorts</h2>
+          <div class="filter-tabs" role="tablist" aria-label="Filter dashboard cohorts by status">
+            <button
+              *ngFor="let tab of statusTabs"
+              type="button"
+              class="filter-tab-btn"
+              [class.active]="selectedTab === tab"
+              (click)="selectedTab = tab"
+            >
+              {{ tab }}
+            </button>
+          </div>
+        </div>
+        <a routerLink="/batches" class="view-all-link">
+          View all <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div *ngIf="filteredBatches.length === 0" class="surface-card p-4 text-center text-muted small">
+        No cohorts match the active filter.
+      </div>
+
+      <div class="list-stack" *ngIf="filteredBatches.length > 0">
+        <div *ngFor="let b of filteredBatches" class="item-card">
+          <div class="item-lead">
+            <span class="item-icon indigo" aria-hidden="true">
+              <i class="bi bi-calendar3"></i>
+            </span>
+            <div class="min-w-0">
+              <a [routerLink]="['/courses', b.courseId]" class="row-title-link d-block text-truncate">{{ b.courseTitle }}</a>
+              <div class="item-sub">
+                <span class="mono-code me-1">{{ b.batchCode }}</span>
+                <span>{{ b.trainerName }} · {{ b.startDate }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="item-end">
+            <app-status-badge [status]="b.status"></app-status-badge>
+            <a
+              [routerLink]="['/batches', b.batchId, 'roster']"
+              class="chevron-btn"
+              title="Open batch roster"
+              aria-label="Open batch roster"
+            >
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div *ngIf="filteredBatches.length === 0" class="p-5 text-center text-muted">
-      No batches match the "{{ selectedTab }}" filter.
-    </div>
+    <div class="col-12 col-lg-5">
+      <div class="panel-heading-row mb-2">
+        <h2 class="section-heading">Capacity Watch</h2>
+        <a routerLink="/enrolments" class="view-all-link">
+          Enrolments <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      </div>
 
-    <div *ngIf="filteredBatches.length > 0" class="table-responsive">
-      <table class="table portal-table">
-        <thead>
-          <tr>
-            <th>Batch</th>
-            <th>Course</th>
-            <th>Trainer</th>
-            <th>Schedule</th>
-            <th>Mode</th>
-            <th>Seat Utilization</th>
-            <th>Status</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let b of filteredBatches">
-            <td>
-              <a [routerLink]="['/batches', b.batchId]" class="text-decoration-none">
-                <span class="mono-code">{{ b.batchCode }}</span>
-              </a>
-            </td>
-            <td>
-              <a [routerLink]="['/courses', b.courseId]" class="row-title-link d-block">{{ b.courseTitle }}</a>
-              <small class="text-muted">{{ b.courseCode }}</small>
-            </td>
-            <td>{{ b.trainerName }}</td>
-            <td class="tabular-nums small text-nowrap text-muted">
-              {{ b.startDate }} &rarr; {{ b.endDate }}
-            </td>
-            <td>
-              <app-status-badge [status]="b.mode"></app-status-badge>
-            </td>
-            <td style="min-width: 185px;">
-              <div class="d-flex justify-content-between small tabular-nums mb-1">
-                <span class="fw-semibold">{{ b.enrolledCount }}/{{ b.capacity }}</span>
-                <span [ngClass]="b.remainingSeats === 0 ? 'text-danger fw-semibold' : 'text-muted'">
-                  {{ b.remainingSeats === 0 ? 'Full' : b.remainingSeats + ' left' }}
-                </span>
+      <div class="list-stack" *ngIf="attentionBatches.length > 0">
+        <div *ngFor="let b of attentionBatches" class="item-card">
+          <div class="item-lead">
+            <span
+              class="activity-dot"
+              [ngClass]="b.remainingSeats === 0 ? 'warn' : 'ok'"
+              aria-hidden="true"
+            >
+              <i [class]="b.remainingSeats === 0 ? 'bi bi-exclamation-lg' : 'bi bi-check-lg'"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="fw-semibold text-dark small text-truncate">{{ b.batchCode }} · {{ b.courseCode }}</div>
+              <div class="item-sub tabular-nums">
+                <ng-container *ngIf="b.remainingSeats === 0; else seatsOpen">
+                  Full ({{ b.enrolledCount }}/{{ b.capacity }})
+                </ng-container>
+                <ng-template #seatsOpen>
+                  {{ b.remainingSeats }} of {{ b.capacity }} seats open
+                </ng-template>
+                <span *ngIf="b.waitlistedCount > 0"> · {{ b.waitlistedCount }} waitlisted</span>
               </div>
-              <div class="meter-track">
-                <div
-                  class="meter-fill"
-                  [class.full]="b.remainingSeats === 0"
-                  [class.warn]="b.remainingSeats > 0 && utilizationPercent(b.enrolledCount, b.capacity) >= 80"
-                  [style.width.%]="utilizationPercent(b.enrolledCount, b.capacity)"
-                ></div>
-              </div>
-            </td>
-            <td>
-              <app-status-badge [status]="b.status"></app-status-badge>
-            </td>
-            <td class="text-end text-nowrap">
-              <div class="row-action-group">
-                <a [routerLink]="['/batches', b.batchId, 'roster']" class="btn btn-sm btn-soft">
-                  <i class="bi bi-people" aria-hidden="true"></i> Roster
-                </a>
-                <a
-                  [routerLink]="['/batches', b.batchId]"
-                  class="icon-action-btn"
-                  title="Batch details"
-                  aria-label="View batch details"
-                >
-                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </div>
+          </div>
+
+          <a
+            [routerLink]="['/batches', b.batchId]"
+            class="chevron-btn"
+            title="Inspect batch details"
+            aria-label="Inspect batch details"
+          >
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </ng-container>
