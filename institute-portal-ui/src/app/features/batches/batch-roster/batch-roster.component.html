@@ -11,7 +11,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Batch Roster &amp; Attendance</h1>
-    <p class="page-subtitle">Manage enrolled learners, seat capacity, attendance percentages, and withdrawals.</p>
+    <p class="page-subtitle">Manage enrolled students, attendance records, and withdrawals.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <ng-container *ngIf="batch as b">
@@ -152,7 +152,7 @@
   <app-confirm-dialog
     [open]="!!withdrawTarget"
     title="Withdraw Student"
-    [message]="'Withdraw ' + (withdrawTarget ? withdrawTarget.studentName : '') + ' from ' + b.batchCode + '? This immediately frees up a seat in batch capacity.'"
+    [message]="'Withdraw ' + (withdrawTarget ? withdrawTarget.studentName : '') + ' from ' + b.batchCode + '? This releases a seat in batch capacity.'"
     confirmLabel="Withdraw Enrolment"
     [busy]="withdrawing"
     (confirmed)="confirmWithdraw()"

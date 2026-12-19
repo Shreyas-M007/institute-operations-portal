@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Course Catalogue</h1>
-    <p class="page-subtitle">Manage curriculum offerings, instructional hours, fees, and availability.</p>
+    <h1 class="page-title">Courses</h1>
+    <p class="page-subtitle">Manage course offerings, instructional hours, fees, and status.</p>
   </div>
   <a routerLink="/courses/new" class="btn btn-brand">
     <i class="bi bi-plus-lg" aria-hidden="true"></i> New Course
@@ -14,16 +14,50 @@
 <app-data-table
   [search]="search"
   searchPlaceholder="Search by code, title, or category..."
-  [empty]="courses.length === 0"
+  [empty]="filteredCourses.length === 0"
   [loading]="loading"
   emptyTitle="No courses found"
   emptyMessage="Create a course or adjust your filter criteria."
   (searchChange)="onSearchChange($event)"
 >
-  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter courses by status">
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'all'" (click)="onFilterChange('all')">All</button>
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'true'" (click)="onFilterChange('true')">Active</button>
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'false'" (click)="onFilterChange('false')">Inactive</button>
+  <div table-filters class="d-flex flex-wrap align-items-center gap-2">
+    <label for="course-category-filter" class="visually-hidden">Filter by category</label>
+    <select
+      id="course-category-filter"
+      class="form-select form-select-sm category-select"
+      [ngModel]="categoryFilter"
+      (ngModelChange)="categoryFilter = $event"
+    >
+      <option value="">All Categories</option>
+      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+    </select>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter courses by status">
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter === 'all'"
+        (click)="onFilterChange('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter === 'true'"
+        (click)="onFilterChange('true')"
+      >
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="activeFilter === 'false'"
+        (click)="onFilterChange('false')"
+      >
+        Inactive
+      </button>
+    </div>
   </div>
 
   <a empty-action routerLink="/courses/new" class="btn btn-sm btn-brand">Add Course</a>
@@ -43,7 +77,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let course of courses">
+      <tr *ngFor="let course of filteredCourses">
         <td><span class="mono-code">{{ course.courseCode }}</span></td>
         <td>
           <a [routerLink]="['/courses', course.courseId]" class="row-title-link d-block">

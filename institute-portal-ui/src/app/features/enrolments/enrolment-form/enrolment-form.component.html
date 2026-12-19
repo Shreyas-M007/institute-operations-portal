@@ -148,7 +148,7 @@
         ></div>
       </div>
 
-      <div *ngIf="b.remainingSeats === 0" class="small text-danger fw-medium p-2 rounded bg-white border border-danger-subtle">
+      <div *ngIf="b.remainingSeats === 0" class="capacity-warning">
         This batch is at maximum capacity. Submitting as <strong>Enrolled</strong> will be rejected by Spring Boot (HTTP 409); select <strong>Waitlisted</strong> to queue the learner.
       </div>
       <div *ngIf="b.remainingSeats !== 0" class="small text-muted">

@@ -14,12 +14,24 @@ export class CourseListComponent implements OnInit {
   loading = true;
   search = '';
   activeFilter: 'all' | 'true' | 'false' = 'all';
+  categoryFilter = '';
   errorMessage: string | null = null;
   successMessage: string | null = null;
   deleteTarget: Course | null = null;
   deleting = false;
 
   constructor(private courseService: CourseService) {}
+
+  get categories(): string[] {
+    return Array.from(new Set(this.courses.map((c) => c.category))).sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }
+
+  get filteredCourses(): Course[] {
+    if (!this.categoryFilter) return this.courses;
+    return this.courses.filter((c) => c.category === this.categoryFilter);
+  }
 
   ngOnInit(): void {
     this.loadCourses();

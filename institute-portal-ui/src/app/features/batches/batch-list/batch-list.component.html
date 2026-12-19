@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Training Batches</h1>
-    <p class="page-subtitle">Schedule cohorts, allocate trainers, and track live seat capacity.</p>
+    <h1 class="page-title">Batches</h1>
+    <p class="page-subtitle">Schedule cohorts, allocate trainers, and track seat capacity.</p>
   </div>
   <a routerLink="/batches/new" class="btn btn-brand">
     <i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule Batch
@@ -14,22 +14,37 @@
 <app-data-table
   [search]="search"
   searchPlaceholder="Search by batch code, course, or trainer..."
-  [empty]="batches.length === 0"
+  [empty]="filteredBatches.length === 0"
   [loading]="loading"
   emptyTitle="No batches found"
   emptyMessage="Schedule a new training batch or clear your active filter."
   (searchChange)="onSearchChange($event)"
 >
-  <div table-filters class="filter-tabs" role="tablist" aria-label="Filter batches by status">
-    <button
-      *ngFor="let opt of statusOptions"
-      type="button"
-      class="filter-tab-btn"
-      [class.active]="statusFilter === opt.value"
-      (click)="onStatusChange(opt.value)"
+  <div table-filters class="d-flex flex-wrap align-items-center gap-2">
+    <label for="batch-mode-filter" class="visually-hidden">Filter by delivery mode</label>
+    <select
+      id="batch-mode-filter"
+      class="form-select form-select-sm mode-select"
+      [ngModel]="modeFilter"
+      (ngModelChange)="modeFilter = $event"
     >
-      {{ opt.label }}
-    </button>
+      <option value="">All Modes</option>
+      <option value="Classroom">Classroom</option>
+      <option value="Online">Online</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter batches by status">
+      <button
+        *ngFor="let opt of statusOptions"
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="statusFilter === opt.value"
+        (click)="onStatusChange(opt.value)"
+      >
+        {{ opt.label }}
+      </button>
+    </div>
   </div>
 
   <a empty-action routerLink="/batches/new" class="btn btn-sm btn-brand">Schedule Batch</a>
@@ -39,18 +54,17 @@
   <table *ngIf="!loading" class="table portal-table">
     <thead>
       <tr>
-        <th>Batch Code</th>
-        <th>Course</th>
-        <th>Trainer</th>
-        <th>Dates</th>
+        <th>Batch</th>
+        <th>Course &amp; Trainer</th>
+        <th>Schedule</th>
         <th>Mode</th>
-        <th>Seat Capacity</th>
+        <th>Seats</th>
         <th>Status</th>
         <th class="text-end">Actions</th>
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let batch of batches">
+      <tr *ngFor="let batch of filteredBatches">
         <td>
           <a [routerLink]="['/batches', batch.batchId]" class="text-decoration-none">
             <span class="mono-code">{{ batch.batchCode }}</span>
@@ -58,12 +72,14 @@
         </td>
         <td>
           <a [routerLink]="['/courses', batch.courseId]" class="row-title-link d-block">{{ batch.courseTitle }}</a>
-          <small class="text-muted">{{ batch.courseCode }}</small>
+          <small class="text-muted">{{ batch.courseCode }} · {{ batch.trainerName }}</small>
         </td>
-        <td>{{ batch.trainerName }}</td>
-        <td class="small tabular-nums text-nowrap text-muted">{{ batch.startDate }} &rarr; {{ batch.endDate }}</td>
+        <td class="small tabular-nums text-nowrap">
+          <div class="fw-medium text-dark">{{ batch.startDate }}</div>
+          <div class="text-muted">to {{ batch.endDate }}</div>
+        </td>
         <td><app-status-badge [status]="batch.mode"></app-status-badge></td>
-        <td style="min-width: 165px;">
+        <td style="min-width: 112px;">
           <div class="d-flex justify-content-between small tabular-nums mb-1">
             <span class="fw-semibold">{{ batch.enrolledCount }}/{{ batch.capacity }}</span>
             <span [ngClass]="batch.remainingSeats === 0 ? 'text-danger fw-semibold' : 'text-muted'">
@@ -74,6 +90,7 @@
             <div
               class="meter-fill"
               [class.full]="batch.remainingSeats === 0"
+              [class.warn]="batch.remainingSeats > 0 && utilization(batch.enrolledCount, batch.capacity) >= 75"
               [style.width.%]="utilization(batch.enrolledCount, batch.capacity)"
             ></div>
           </div>
@@ -81,9 +98,7 @@
         <td><app-status-badge [status]="batch.status"></app-status-badge></td>
         <td class="text-end text-nowrap">
           <div class="row-action-group">
-            <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft">
-              <i class="bi bi-people" aria-hidden="true"></i> Roster
-            </a>
+            <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft">Roster</a>
             <a
               [routerLink]="['/batches', batch.batchId, 'edit']"
               class="icon-action-btn"

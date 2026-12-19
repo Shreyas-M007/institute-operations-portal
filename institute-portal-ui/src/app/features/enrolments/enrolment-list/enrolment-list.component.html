@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Student Enrolments</h1>
-    <p class="page-subtitle">Track active enrolments, waitlists, attendance records, and withdrawals.</p>
+    <h1 class="page-title">Enrolments</h1>
+    <p class="page-subtitle">Manage student batch enrolments, waitlists, attendance, and withdrawals.</p>
   </div>
   <a routerLink="/enrolments/new" class="btn btn-brand">
     <i class="bi bi-person-plus" aria-hidden="true"></i> New Enrolment
@@ -14,7 +14,7 @@
 <app-data-table
   [search]="search"
   [debounceMs]="0"
-  searchPlaceholder="Filter by student name, code, batch, or course..."
+  searchPlaceholder="Search student, batch, or course..."
   [empty]="filteredEnrolments.length === 0"
   [loading]="loading"
   emptyTitle="No enrolments found"
@@ -25,8 +25,7 @@
     <label for="enrol-batch-filter" class="visually-hidden">Filter by batch</label>
     <select
       id="enrol-batch-filter"
-      class="form-select form-select-sm"
-      style="max-width: 240px;"
+      class="form-select form-select-sm batch-select"
       [ngModel]="batchFilter"
       (ngModelChange)="onBatchFilterChange($event)"
     >
@@ -78,7 +77,7 @@
           <div class="small text-muted mt-1">{{ row.courseTitle }}</div>
         </td>
         <td class="small tabular-nums text-muted">{{ row.enrolmentDate }}</td>
-        <td style="min-width: 140px;">
+        <td style="min-width: 112px;">
           <div class="tabular-nums fw-semibold small mb-1">{{ row.attendancePercentage | number: '1.2-2' }}%</div>
           <div class="meter-track">
             <div
@@ -90,7 +89,7 @@
           </div>
         </td>
         <td><app-status-badge [status]="row.status"></app-status-badge></td>
-        <td class="small text-muted">{{ row.remarks || '—' }}</td>
+        <td class="small text-muted text-truncate" style="max-width: 120px;" [title]="row.remarks || ''">{{ row.remarks || '—' }}</td>
         <td class="text-end text-nowrap">
           <div class="row-action-group">
             <button

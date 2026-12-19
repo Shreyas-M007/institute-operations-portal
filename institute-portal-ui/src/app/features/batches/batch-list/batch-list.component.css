@@ -1,1 +1,4 @@
-/* Uses global portal table and meter-track styles from src/styles.css */
+.mode-select {
+  width: auto;
+  min-width: 130px;
+}

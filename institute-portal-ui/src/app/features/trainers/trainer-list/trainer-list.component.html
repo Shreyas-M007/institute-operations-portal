@@ -1,6 +1,6 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Trainer Directory</h1>
+    <h1 class="page-title">Trainers</h1>
     <p class="page-subtitle">Manage faculty profiles, technical expertise, and batch allocations.</p>
   </div>
   <a routerLink="/trainers/new" class="btn btn-brand">
@@ -21,9 +21,30 @@
   (searchChange)="onSearchChange($event)"
 >
   <div table-filters class="filter-tabs" role="tablist" aria-label="Filter trainers by status">
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'all'" (click)="onFilterChange('all')">All</button>
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'true'" (click)="onFilterChange('true')">Active</button>
-    <button type="button" class="filter-tab-btn" [class.active]="activeFilter === 'false'" (click)="onFilterChange('false')">Inactive</button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter === 'all'"
+      (click)="onFilterChange('all')"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter === 'true'"
+      (click)="onFilterChange('true')"
+    >
+      Active
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter === 'false'"
+      (click)="onFilterChange('false')"
+    >
+      Inactive
+    </button>
   </div>
 
   <a empty-action routerLink="/trainers/new" class="btn btn-sm btn-brand">Add Trainer</a>

@@ -14,6 +14,7 @@ export class BatchListComponent implements OnInit {
   loading = true;
   search = '';
   statusFilter = '';
+  modeFilter = '';
   errorMessage: string | null = null;
   successMessage: string | null = null;
   deleteTarget: Batch | null = null;
@@ -28,6 +29,11 @@ export class BatchListComponent implements OnInit {
   ];
 
   constructor(private batchService: BatchService) {}
+
+  get filteredBatches(): Batch[] {
+    if (!this.modeFilter) return this.batches;
+    return this.batches.filter((b) => b.mode === this.modeFilter);
+  }
 
   ngOnInit(): void {
     this.loadBatches();

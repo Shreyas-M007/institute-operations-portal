@@ -1,1 +1,8 @@
-/* Uses global form-layout, guide-panel, and meter-track styles from src/styles.css */
+.capacity-warning {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: var(--status-red-text);
+  background: var(--status-red-bg);
+  border: 1px solid var(--status-red-border);
+}

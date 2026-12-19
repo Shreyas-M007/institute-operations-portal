@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1 class="page-title">Student Registry</h1>
-    <p class="page-subtitle">Maintain student master records, qualifications, and enrolment status.</p>
+    <h1 class="page-title">Students</h1>
+    <p class="page-subtitle">Maintain student records, qualifications, and enrolment status.</p>
   </div>
   <a routerLink="/students/new" class="btn btn-brand">
     <i class="bi bi-plus-lg" aria-hidden="true"></i> Register Student
@@ -21,9 +21,30 @@
   (searchChange)="onSearchChange($event)"
 >
   <div table-filters class="filter-tabs" role="tablist" aria-label="Filter students by status">
-    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === ''" (click)="onStatusChange('')">All</button>
-    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === 'Active'" (click)="onStatusChange('Active')">Active</button>
-    <button type="button" class="filter-tab-btn" [class.active]="statusFilter === 'Inactive'" (click)="onStatusChange('Inactive')">Inactive</button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="statusFilter === ''"
+      (click)="onStatusChange('')"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="statusFilter === 'Active'"
+      (click)="onStatusChange('Active')"
+    >
+      Active
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="statusFilter === 'Inactive'"
+      (click)="onStatusChange('Inactive')"
+    >
+      Inactive
+    </button>
   </div>
 
   <a empty-action routerLink="/students/new" class="btn btn-sm btn-brand">Register Student</a>
