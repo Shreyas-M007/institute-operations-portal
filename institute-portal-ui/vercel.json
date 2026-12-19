@@ -4,6 +4,10 @@
   "outputDirectory": "dist/institute-portal-ui/browser",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://institute-portal-api-production.up.railway.app/api/$1"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
