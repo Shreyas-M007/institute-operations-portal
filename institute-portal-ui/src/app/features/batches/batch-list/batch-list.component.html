@@ -100,6 +100,16 @@
           <div class="row-action-group">
             <a [routerLink]="['/batches', batch.batchId, 'roster']" class="btn btn-sm btn-soft">Roster</a>
             <a
+              [href]="googleCalendarUrl(batch)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="icon-action-btn"
+              title="Add to Google Calendar"
+              aria-label="Add batch to Google Calendar"
+            >
+              <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+            </a>
+            <a
               [routerLink]="['/batches', batch.batchId, 'edit']"
               class="icon-action-btn"
               title="Edit batch"

@@ -68,6 +68,23 @@ export class BatchListComponent implements OnInit {
     return Math.min(100, Math.round((enrolled / capacity) * 100));
   }
 
+  googleCalendarUrl(batch: Batch): string {
+    const start = batch.startDate.replace(/-/g, '');
+    // Google Calendar all-day end dates are exclusive, so add 1 day
+    const endDate = new Date(`${batch.endDate}T00:00:00`);
+    endDate.setDate(endDate.getDate() + 1);
+    const end = `${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}`;
+
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `${batch.batchCode} — ${batch.courseTitle}`,
+      dates: `${start}/${end}`,
+      details: `Course: ${batch.courseCode} (${batch.courseTitle})\nTrainer: ${batch.trainerName}\nMode: ${batch.mode}\nStatus: ${batch.status}`,
+      location: batch.mode === 'Online' ? 'Online' : `${batch.mode} Training Session`,
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
   cancelBatch(batch: Batch): void {
     this.errorMessage = null;
     this.batchService
