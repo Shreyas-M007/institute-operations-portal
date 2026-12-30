@@ -58,6 +58,38 @@ export class BatchRosterComponent implements OnInit {
     return Math.min(100, Math.round((enrolled / capacity) * 100));
   }
 
+  get batchQrUrl(): string {
+    if (!this.batch) return '';
+    const target = `${window.location.origin}/batches/${this.batch.batchId}/roster`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(target)}`;
+  }
+
+  printSheet(): void {
+    window.print();
+  }
+
+  exportCsv(): void {
+    if (!this.batch) return;
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Student Code', 'Student Name', 'Email', 'Enrolment Date', 'Attendance %', 'Status', 'Remarks'];
+    const rows = this.roster.map((r) => [
+      r.studentCode,
+      r.studentName,
+      r.studentEmail,
+      r.enrolmentDate,
+      r.attendancePercentage.toFixed(2),
+      r.status,
+      r.remarks ?? '',
+    ]);
+    const csv = [headers, ...rows].map((line) => line.map(esc).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${this.batch.batchCode}-roster.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   onSaved(updated: Enrolment): void {
     this.editingRow = null;
     this.successMessage = `Updated ${updated.studentName} (${updated.status}, ${updated.attendancePercentage}% attendance).`;

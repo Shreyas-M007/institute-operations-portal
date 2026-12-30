@@ -1,4 +1,4 @@
-<div class="page-breadcrumb">
+<div class="page-breadcrumb no-print">
   <a routerLink="/batches">Batches</a>
   <span aria-hidden="true">/</span>
   <ng-container *ngIf="batch as b">
@@ -13,8 +13,14 @@
     <h1 class="page-title">Batch Roster &amp; Attendance</h1>
     <p class="page-subtitle">Manage enrolled students, attendance records, and withdrawals.</p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
+  <div class="d-flex flex-wrap gap-2 no-print">
     <ng-container *ngIf="batch as b">
+      <button type="button" class="btn btn-soft" (click)="exportCsv()" [disabled]="roster.length === 0">
+        <i class="bi bi-download" aria-hidden="true"></i> Export CSV
+      </button>
+      <button type="button" class="btn btn-soft" (click)="printSheet()" [disabled]="roster.length === 0">
+        <i class="bi bi-printer" aria-hidden="true"></i> Print Sheet
+      </button>
       <a [routerLink]="['/batches', b.batchId]" class="btn btn-soft">Batch Details</a>
       <a [routerLink]="['/enrolments/new']" [queryParams]="{ batchId: b.batchId }" class="btn btn-brand">
         <i class="bi bi-person-plus" aria-hidden="true"></i> Enrol Student
@@ -68,6 +74,20 @@
             {{ b.remainingSeats }} seat(s) available
           </div>
         </div>
+        <div class="d-flex align-items-center gap-2">
+          <img
+            [src]="batchQrUrl"
+            [alt]="'QR code for batch ' + b.batchCode"
+            width="68"
+            height="68"
+            class="rounded border bg-white p-1"
+            loading="lazy"
+          />
+          <div>
+            <div class="detail-item-label mb-0">Batch Pass</div>
+            <small class="text-muted">Scan to open roster</small>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -90,7 +110,7 @@
             <th>Attendance</th>
             <th>Status</th>
             <th>Remarks</th>
-            <th class="text-end">Actions</th>
+            <th class="text-end no-print">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -116,7 +136,7 @@
             </td>
             <td><app-status-badge [status]="row.status"></app-status-badge></td>
             <td class="small text-muted">{{ row.remarks || '—' }}</td>
-            <td class="text-end text-nowrap">
+            <td class="text-end text-nowrap no-print">
               <div class="row-action-group">
                 <button
                   type="button"

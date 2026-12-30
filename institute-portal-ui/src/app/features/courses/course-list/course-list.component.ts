@@ -54,6 +54,27 @@ export class CourseListComponent implements OnInit {
     }
   }
 
+  exportCsv(): void {
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Code', 'Title', 'Category', 'Duration (hrs)', `Fee (${this.selectedCurrency})`, 'Batches', 'Status'];
+    const rows = this.filteredCourses.map((c) => [
+      c.courseCode,
+      c.title,
+      c.category,
+      c.durationHours,
+      this.convertedFee(c.fee).toFixed(2),
+      c.batchCount,
+      c.active ? 'Active' : 'Inactive',
+    ]);
+    const csv = [headers, ...rows].map((line) => line.map(esc).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `courses-${this.selectedCurrency.toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   get categories(): string[] {
     return Array.from(new Set(this.courses.map((c) => c.category))).sort((a, b) =>
       a.localeCompare(b)
