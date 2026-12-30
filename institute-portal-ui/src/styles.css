@@ -515,37 +515,3 @@ select.form-select::-ms-expand {
   max-width: 460px;
   padding: 1.35rem;
 }
-
-/* Print-friendly attendance sheet / reports */
-@media print {
-  body {
-    background: #ffffff !important;
-  }
-
-  app-navbar,
-  aside,
-  nav,
-  .sidebar,
-  .no-print {
-    display: none !important;
-  }
-
-  .surface-card {
-    border: 1px solid #d1d5db !important;
-    box-shadow: none !important;
-  }
-
-  .portal-table thead th {
-    background: #f3f4f6 !important;
-    color: #111827 !important;
-  }
-
-  main,
-  .content-area,
-  .app-content {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-}

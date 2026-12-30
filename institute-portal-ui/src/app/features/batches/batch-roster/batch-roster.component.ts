@@ -64,10 +64,6 @@ export class BatchRosterComponent implements OnInit {
     return `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(courseUrl)}`;
   }
 
-  printSheet(): void {
-    window.print();
-  }
-
   exportCsv(): void {
     if (!this.batch) return;
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
