@@ -32,6 +32,20 @@
       <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
     </select>
 
+    <label for="course-currency-select" class="visually-hidden">Display fee currency</label>
+    <select
+      id="course-currency-select"
+      class="form-select form-select-sm currency-select"
+      [ngModel]="selectedCurrency"
+      (ngModelChange)="onCurrencyChange($event)"
+      title="Convert course fees using live Frankfurter exchange rates"
+    >
+      <option value="INR">INR (₹)</option>
+      <option value="USD">USD ($)</option>
+      <option value="EUR">EUR (€)</option>
+      <option value="GBP">GBP (£)</option>
+    </select>
+
     <div class="filter-tabs" role="tablist" aria-label="Filter courses by status">
       <button
         type="button"
@@ -70,7 +84,12 @@
         <th>Code</th>
         <th>Title &amp; Category</th>
         <th class="text-end">Duration</th>
-        <th class="text-end">Fee</th>
+        <th class="text-end">
+          Fee ({{ selectedCurrency }})
+          <small *ngIf="selectedCurrency !== 'INR' && exchangeRates" class="d-block fw-normal text-muted" style="font-size: 0.7rem;">
+            Live · {{ exchangeRates.date }}
+          </small>
+        </th>
         <th class="text-center">Batches</th>
         <th>Status</th>
         <th class="text-end">Actions</th>
@@ -86,7 +105,7 @@
           <small class="text-muted">{{ course.category }}</small>
         </td>
         <td class="text-end tabular-nums">{{ course.durationHours }} hrs</td>
-        <td class="text-end tabular-nums fw-medium">{{ course.fee | number: '1.2-2' }}</td>
+        <td class="text-end tabular-nums fw-medium">{{ currencySymbol }}{{ convertedFee(course.fee) | number: '1.2-2' }}</td>
         <td class="text-center tabular-nums">{{ course.batchCount }}</td>
         <td><app-status-badge [status]="course.active"></app-status-badge></td>
         <td class="text-end text-nowrap">

@@ -1,9 +1,12 @@
 package com.institute.portal.controller;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
 
 import com.institute.portal.entity.Course;
 import com.institute.portal.service.CourseService;
@@ -50,6 +54,34 @@ public class CourseController {
             @RequestParam(required = false) Boolean active
     ) {
         return ResponseEntity.ok(courseService.getAllCourses(search, active));
+    }
+
+    // GET /api/courses/exchange-rates -> Live INR conversion rates from Frankfurter API
+    @GetMapping("/exchange-rates")
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<Map<String, Object>> getExchangeRates() {
+        try {
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(Duration.ofSeconds(5));
+            factory.setReadTimeout(Duration.ofSeconds(5));
+
+            Map<String, Object> response = RestClient.builder()
+                    .requestFactory(factory)
+                    .build()
+                    .get()
+                    .uri("https://api.frankfurter.dev/v1/latest?base=INR&symbols=USD,EUR,GBP")
+                    .retrieve()
+                    .body(Map.class);
+
+            if (response == null || !response.containsKey("rates")) {
+                return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                        .body(Map.of("message", "Live exchange rates are temporarily unavailable."));
+            }
+            return ResponseEntity.ok(response);
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("message", "Live exchange rates are temporarily unavailable."));
+        }
     }
 
     // GET /api/courses/{id} -> Get course by ID

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { parseApiError } from '../../../core/models/api-error.model';
 import { Course } from '../../../core/models/course.model';
-import { CourseService } from '../../../core/services/course.service';
+import { CourseService, ExchangeRates } from '../../../core/services/course.service';
 
 @Component({
   selector: 'app-course-list',
@@ -15,12 +15,44 @@ export class CourseListComponent implements OnInit {
   search = '';
   activeFilter: 'all' | 'true' | 'false' = 'all';
   categoryFilter = '';
+  selectedCurrency: 'INR' | 'USD' | 'EUR' | 'GBP' = 'INR';
+  exchangeRates: ExchangeRates | null = null;
   errorMessage: string | null = null;
   successMessage: string | null = null;
   deleteTarget: Course | null = null;
   deleting = false;
 
+  private readonly currencySymbols: Record<string, string> = {
+    INR: '₹',
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+  };
+
   constructor(private courseService: CourseService) {}
+
+  get currencySymbol(): string {
+    return this.currencySymbols[this.selectedCurrency] ?? '';
+  }
+
+  convertedFee(feeInInr: number): number {
+    if (this.selectedCurrency === 'INR') return feeInInr;
+    const rate = this.exchangeRates?.rates[this.selectedCurrency];
+    return rate ? feeInInr * rate : feeInInr;
+  }
+
+  onCurrencyChange(currency: 'INR' | 'USD' | 'EUR' | 'GBP'): void {
+    this.selectedCurrency = currency;
+    if (currency !== 'INR' && !this.exchangeRates) {
+      this.courseService.getExchangeRates().subscribe({
+        next: (data) => (this.exchangeRates = data),
+        error: () => {
+          this.selectedCurrency = 'INR';
+          this.errorMessage = 'Live exchange rates are temporarily unavailable. Showing INR.';
+        },
+      });
+    }
+  }
 
   get categories(): string[] {
     return Array.from(new Set(this.courses.map((c) => c.category))).sort((a, b) =>

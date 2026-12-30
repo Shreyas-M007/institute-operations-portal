@@ -4,6 +4,12 @@ import { Observable } from 'rxjs';
 import { Course, CoursePayload } from '../models/course.model';
 import { API_BASE_URL } from './api-config';
 
+export interface ExchangeRates {
+  base: string;
+  date: string;
+  rates: Record<string, number>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private readonly baseUrl = `${API_BASE_URL}/courses`;
@@ -15,6 +21,10 @@ export class CourseService {
     if (search?.trim()) params = params.set('search', search.trim());
     if (active !== undefined && active !== null) params = params.set('active', String(active));
     return this.http.get<Course[]>(this.baseUrl, { params });
+  }
+
+  getExchangeRates(): Observable<ExchangeRates> {
+    return this.http.get<ExchangeRates>(`${this.baseUrl}/exchange-rates`);
   }
 
   getById(id: number): Observable<Course> {
