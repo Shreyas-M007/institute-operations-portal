@@ -1,4 +1,6 @@
-<div class="portal-shell">
+<router-outlet *ngIf="isAuthPage"></router-outlet>
+
+<div class="portal-shell" *ngIf="!isAuthPage">
   <app-navbar></app-navbar>
 
   <main class="portal-main">

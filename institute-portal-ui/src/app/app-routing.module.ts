@@ -17,29 +17,33 @@ import { BatchDetailComponent } from './features/batches/batch-detail/batch-deta
 import { BatchRosterComponent } from './features/batches/batch-roster/batch-roster.component';
 import { EnrolmentListComponent } from './features/enrolments/enrolment-list/enrolment-list.component';
 import { EnrolmentFormComponent } from './features/enrolments/enrolment-form/enrolment-form.component';
+import { LoginComponent } from './features/auth/login.component';
+import { authGuard } from './core/guards/auth.guard';
 
 const routes: Routes = [
+  { path: 'login', component: LoginComponent },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'courses', component: CourseListComponent },
-  { path: 'courses/new', component: CourseFormComponent },
-  { path: 'courses/:id/edit', component: CourseFormComponent },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'courses', component: CourseListComponent, canActivate: [authGuard] },
+  { path: 'courses/new', component: CourseFormComponent, canActivate: [authGuard] },
+  { path: 'courses/:id/edit', component: CourseFormComponent, canActivate: [authGuard] },
+  // Public so scanning the Course QR code on a phone opens course details directly
   { path: 'courses/:id', component: CourseDetailComponent },
-  { path: 'trainers', component: TrainerListComponent },
-  { path: 'trainers/new', component: TrainerFormComponent },
-  { path: 'trainers/:id/edit', component: TrainerFormComponent },
-  { path: 'trainers/:id', component: TrainerDetailComponent },
-  { path: 'students', component: StudentListComponent },
-  { path: 'students/new', component: StudentFormComponent },
-  { path: 'students/:id/edit', component: StudentFormComponent },
-  { path: 'students/:id', component: StudentDetailComponent },
-  { path: 'batches', component: BatchListComponent },
-  { path: 'batches/new', component: BatchFormComponent },
-  { path: 'batches/:id/edit', component: BatchFormComponent },
-  { path: 'batches/:id/roster', component: BatchRosterComponent },
-  { path: 'batches/:id', component: BatchDetailComponent },
-  { path: 'enrolments', component: EnrolmentListComponent },
-  { path: 'enrolments/new', component: EnrolmentFormComponent },
+  { path: 'trainers', component: TrainerListComponent, canActivate: [authGuard] },
+  { path: 'trainers/new', component: TrainerFormComponent, canActivate: [authGuard] },
+  { path: 'trainers/:id/edit', component: TrainerFormComponent, canActivate: [authGuard] },
+  { path: 'trainers/:id', component: TrainerDetailComponent, canActivate: [authGuard] },
+  { path: 'students', component: StudentListComponent, canActivate: [authGuard] },
+  { path: 'students/new', component: StudentFormComponent, canActivate: [authGuard] },
+  { path: 'students/:id/edit', component: StudentFormComponent, canActivate: [authGuard] },
+  { path: 'students/:id', component: StudentDetailComponent, canActivate: [authGuard] },
+  { path: 'batches', component: BatchListComponent, canActivate: [authGuard] },
+  { path: 'batches/new', component: BatchFormComponent, canActivate: [authGuard] },
+  { path: 'batches/:id/edit', component: BatchFormComponent, canActivate: [authGuard] },
+  { path: 'batches/:id/roster', component: BatchRosterComponent, canActivate: [authGuard] },
+  { path: 'batches/:id', component: BatchDetailComponent, canActivate: [authGuard] },
+  { path: 'enrolments', component: EnrolmentListComponent, canActivate: [authGuard] },
+  { path: 'enrolments/new', component: EnrolmentFormComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];
 

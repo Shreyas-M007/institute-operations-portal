@@ -30,6 +30,7 @@ import { BatchRosterComponent } from './features/batches/batch-roster/batch-rost
 import { EnrolmentListComponent } from './features/enrolments/enrolment-list/enrolment-list.component';
 import { EnrolmentFormComponent } from './features/enrolments/enrolment-form/enrolment-form.component';
 import { AttendanceEditorComponent } from './features/enrolments/attendance-editor/attendance-editor.component';
+import { LoginComponent } from './features/auth/login.component';
 
 @NgModule({
   declarations: [
@@ -57,6 +58,7 @@ import { AttendanceEditorComponent } from './features/enrolments/attendance-edit
     EnrolmentListComponent,
     EnrolmentFormComponent,
     AttendanceEditorComponent,
+    LoginComponent,
   ],
   imports: [
     BrowserModule,

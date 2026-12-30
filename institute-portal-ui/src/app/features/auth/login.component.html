@@ -1,0 +1,87 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-brand-icon" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+      </span>
+      <div>
+        <h1 class="auth-title">Institute Operations Portal</h1>
+        <p class="auth-subtitle">
+          {{ mode === 'login' ? 'Sign in to manage courses, batches, and enrolments.' : 'Create your staff account to access the portal.' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="filter-tabs w-100 mb-3" role="tablist" aria-label="Authentication mode">
+      <button
+        type="button"
+        class="filter-tab-btn flex-fill justify-content-center"
+        [class.active]="mode === 'login'"
+        (click)="switchMode('login')"
+      >
+        Sign In
+      </button>
+      <button
+        type="button"
+        class="filter-tab-btn flex-fill justify-content-center"
+        [class.active]="mode === 'register'"
+        (click)="switchMode('register')"
+      >
+        Create Account
+      </button>
+    </div>
+
+    <app-alert-banner type="error" [message]="errorMessage" (dismissed)="errorMessage = null"></app-alert-banner>
+
+    <form (ngSubmit)="submit()" novalidate>
+      <div class="mb-3" *ngIf="mode === 'register'">
+        <label for="auth-name" class="field-label">Full Name <span class="required-mark">*</span></label>
+        <input
+          id="auth-name"
+          type="text"
+          class="form-control"
+          name="fullName"
+          [(ngModel)]="fullName"
+          placeholder="e.g. Shreyas M"
+          autocomplete="name"
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="auth-email" class="field-label">Email Address <span class="required-mark">*</span></label>
+        <input
+          id="auth-email"
+          type="email"
+          class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="admin@gmail.com"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="auth-password" class="field-label">Password <span class="required-mark">*</span></label>
+        <input
+          id="auth-password"
+          type="password"
+          class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          [placeholder]="mode === 'register' ? 'At least 6 characters' : 'Enter password'"
+          [attr.autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-brand w-100 justify-content-center py-2 mt-1" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        {{ mode === 'login' ? 'Sign In' : 'Create Account' }}
+      </button>
+    </form>
+
+    <div class="auth-hint mt-3" *ngIf="mode === 'login'">
+      <span class="fw-semibold">Default admin:</span>
+      <code>admin&#64;gmail.com</code> / <code>admin123</code>
+    </div>
+  </div>
+</div>
