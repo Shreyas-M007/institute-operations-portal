@@ -60,21 +60,8 @@ export class BatchRosterComponent implements OnInit {
 
   get batchQrUrl(): string {
     if (!this.batch) return '';
-    const b = this.batch;
-    const start = b.startDate.replace(/-/g, '');
-    const endDate = new Date(`${b.endDate}T00:00:00`);
-    endDate.setDate(endDate.getDate() + 1);
-    const end = `${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}`;
-
-    const calParams = new URLSearchParams({
-      action: 'TEMPLATE',
-      text: `${b.batchCode} — ${b.courseTitle}`,
-      dates: `${start}/${end}`,
-      details: `Course: ${b.courseCode} (${b.courseTitle})\nTrainer: ${b.trainerName}\nMode: ${b.mode}\nSeats: ${b.enrolledCount}/${b.capacity} enrolled`,
-      location: b.mode === 'Online' ? 'Online' : `${b.mode} Training Session`,
-    });
-    const calendarUrl = `https://calendar.google.com/calendar/render?${calParams.toString()}`;
-    return `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(calendarUrl)}`;
+    const courseUrl = `${window.location.origin}/courses/${this.batch.courseId}`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(courseUrl)}`;
   }
 
   printSheet(): void {
