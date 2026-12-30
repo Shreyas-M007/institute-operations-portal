@@ -92,20 +92,20 @@ INSERT IGNORE INTO courses (courseId, courseCode, title, category, durationHours
 (5, 'PYT-090', 'Legacy Scripting Foundations', 'Programming', 36, 7500.00, 'Archived introductory scripting track.', FALSE);
 
 INSERT IGNORE INTO trainers (trainerId, trainerCode, fullName, email, phone, expertise, active) VALUES
-(1, 'TRN-001', 'Dr. Arvind Kulkarni', 'arvind.kulkarni@institute.example', '+919845011223', 'Java, Spring Boot, Distributed Systems', TRUE),
-(2, 'TRN-002', 'Meera Nair', 'meera.nair@institute.example', '+919845022334', 'Angular, TypeScript, UI Architecture', TRUE),
-(3, 'TRN-003', 'Rohan Deshmukh', 'rohan.deshmukh@institute.example', '+919845033445', 'MySQL, Data Modeling, Performance Tuning', TRUE),
-(4, 'TRN-004', 'Kavita Sharma', 'kavita.sharma@institute.example', '+919845044556', 'Docker, Linux, Release Automation', FALSE);
+(1, 'TRN-001', 'Dr. Arvind Kulkarni', 'arvind.kulkarni@gmail.com', '+919845011223', 'Java, Spring Boot, Distributed Systems', TRUE),
+(2, 'TRN-002', 'Meera Nair', 'meera.nair@gmail.com', '+919845022334', 'Angular, TypeScript, UI Architecture', TRUE),
+(3, 'TRN-003', 'Rohan Deshmukh', 'rohan.deshmukh@gmail.com', '+919845033445', 'MySQL, Data Modeling, Performance Tuning', TRUE),
+(4, 'TRN-004', 'Kavita Sharma', 'kavita.sharma@gmail.com', '+919845044556', 'Docker, Linux, Release Automation', FALSE);
 
 INSERT IGNORE INTO students (studentId, studentCode, fullName, email, phone, qualification, registrationDate, status) VALUES
-(1, 'STU-2026-001', 'Aarav Mehta', 'aarav.mehta@student.example', '9880100001', 'B.E. Computer Science', '2026-10-05', 'Active'),
-(2, 'STU-2026-002', 'Diya Menon', 'diya.menon@student.example', '9880100002', 'B.Tech Information Science', '2026-10-08', 'Active'),
-(3, 'STU-2026-003', 'Karthik Rao', 'karthik.rao@student.example', '9880100003', 'MCA', '2026-10-12', 'Active'),
-(4, 'STU-2026-004', 'Sneha Iyer', 'sneha.iyer@student.example', '9880100004', 'B.Sc Computer Applications', '2026-10-15', 'Active'),
-(5, 'STU-2026-005', 'Vikram Joshi', 'vikram.joshi@student.example', '9880100005', 'B.E. Electronics', '2026-10-20', 'Active'),
-(6, 'STU-2026-006', 'Neha Verma', 'neha.verma@student.example', '9880100006', 'M.Sc Data Science', '2026-11-02', 'Active'),
-(7, 'STU-2026-007', 'Siddharth Pillai', 'siddharth.pillai@student.example', '9880100007', 'BCA', '2026-11-10', 'Active'),
-(8, 'STU-2026-008', 'Pooja Bhat', 'pooja.bhat@student.example', '9880100008', 'B.Com', '2026-09-18', 'Inactive');
+(1, 'STU-2026-001', 'Aarav Mehta', 'aarav.mehta@gmail.com', '9880100001', 'B.E. Computer Science', '2026-10-05', 'Active'),
+(2, 'STU-2026-002', 'Diya Menon', 'diya.menon@gmail.com', '9880100002', 'B.Tech Information Science', '2026-10-08', 'Active'),
+(3, 'STU-2026-003', 'Karthik Rao', 'karthik.rao@gmail.com', '9880100003', 'MCA', '2026-10-12', 'Active'),
+(4, 'STU-2026-004', 'Sneha Iyer', 'sneha.iyer@gmail.com', '9880100004', 'B.Sc Computer Applications', '2026-10-15', 'Active'),
+(5, 'STU-2026-005', 'Vikram Joshi', 'vikram.joshi@gmail.com', '9880100005', 'B.E. Electronics', '2026-10-20', 'Active'),
+(6, 'STU-2026-006', 'Neha Verma', 'neha.verma@gmail.com', '9880100006', 'M.Sc Data Science', '2026-11-02', 'Active'),
+(7, 'STU-2026-007', 'Siddharth Pillai', 'siddharth.pillai@gmail.com', '9880100007', 'BCA', '2026-11-10', 'Active'),
+(8, 'STU-2026-008', 'Pooja Bhat', 'pooja.bhat@gmail.com', '9880100008', 'B.Com', '2026-09-18', 'Inactive');
 
 INSERT IGNORE INTO batches (batchId, batchCode, courseId, trainerId, startDate, endDate, mode, capacity, status) VALUES
 (1, 'BATCH-2026-JFS-01', 1, 1, '2026-11-01', '2027-01-30', 'Classroom', 25, 'Running'),

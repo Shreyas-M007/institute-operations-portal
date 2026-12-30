@@ -38,11 +38,11 @@
 
 <ng-container *ngIf="!loading && batch as b">
   <div class="surface-card mb-4">
-    <div class="surface-card-body">
-      <div class="detail-grid align-items-center">
+    <div class="surface-card-body d-flex flex-wrap align-items-center justify-content-between gap-4">
+      <div class="detail-grid align-items-center flex-grow-1" style="min-width: 0;">
         <div>
           <div class="detail-item-label">Batch</div>
-          <div class="detail-item-value d-flex align-items-center gap-2">
+          <div class="detail-item-value d-flex flex-wrap align-items-center gap-2">
             <span class="mono-code">{{ b.batchCode }}</span>
             <app-status-badge [status]="b.status"></app-status-badge>
           </div>
@@ -74,19 +74,19 @@
             {{ b.remainingSeats }} seat(s) available
           </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <img
-            [src]="batchQrUrl"
-            [alt]="'QR code for batch ' + b.batchCode"
-            width="68"
-            height="68"
-            class="rounded border bg-white p-1"
-            loading="lazy"
-          />
-          <div>
-            <div class="detail-item-label mb-0">Batch Pass</div>
-            <small class="text-muted">Scan to open roster</small>
-          </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0 border-start ps-3">
+        <img
+          [src]="batchQrUrl"
+          [alt]="'QR code for batch ' + b.batchCode"
+          width="68"
+          height="68"
+          class="rounded border bg-white p-1"
+          loading="lazy"
+        />
+        <div>
+          <div class="detail-item-label mb-0">Batch Pass</div>
+          <small class="text-muted">Scan to open roster</small>
         </div>
       </div>
     </div>
